@@ -1,0 +1,105 @@
+<div id="registration-screen">
+  <h2>Mother's Day Scavenger Hunt</h2>
+  <p>Enter the family code and choose your name to join the team.</p>
+
+  <input type="text" id="room-code" placeholder="4-Digit Room Code (e.g. 0510)" maxlength="4" />
+
+  <select id="player-name">
+    <option value="" disabled selected>Select your name...</option>
+    <option value="Mom">Mom</option>
+    <option value="Player 2">Player 2</option>
+    <option value="Player 3">Player 3</option>
+    <option value="Player 4">Player 4</option>
+    <option value="Player 5">Player 5</option>
+  </select>
+
+  <button id="join-btn" onclick="registerPlayer()">Join Hunt</button>
+  <p id="error-msg" style="color: red;"></p>
+
+  <h3>Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
+  <ul id="lobby-list"></ul>
+
+  <button id="start-game-btn" style="display:none;" onclick="startGame()">Everyone is Here - Start Hunt!</button>
+</div>
+
+<script>
+  const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
+
+  // 1. Sign in anonymously on page load
+  firebase.auth().signInAnonymously().catch((error) => {
+    console.error("Auth failed:", error);
+  });
+
+  // 2. Listen for players joining in real time
+  const playersRef = firebase.database().ref("hunt/players");
+  playersRef.on("value", (snapshot) => {
+    const players = snapshot.val() || {};
+    const lobbyList = document.getElementById("lobby-list");
+    lobbyList.innerHTML = "";
+
+    const playerEntries = Object.values(players);
+    document.getElementById("player-count").innerText = playerEntries.length;
+
+    playerEntries.forEach((p) => {
+      const li = document.createElement("li");
+      li.innerText = `${p.name} ✅`;
+      lobbyList.appendChild(li);
+    });
+
+    // Show the Start button once at least 1 (or all 5) players join
+    if (playerEntries.length >= 5) {
+      document.getElementById("start-game-btn").style.display = "block";
+    }
+  });
+
+  // 3. Register the player when they click Join
+  function registerPlayer() {
+    const code = document.getElementById("room-code").value.trim();
+    const name = document.getElementById("player-name").value;
+    const errorMsg = document.getElementById("error-msg");
+
+    if (code !== SECRET_ROOM_CODE) {
+      errorMsg.innerText = "Incorrect room code!";
+      return;
+    }
+    if (!name) {
+      errorMsg.innerText = "Please select your name.";
+      return;
+    }
+
+    const user = firebase.auth().currentUser;
+    if (!user) {
+      errorMsg.innerText = "Connecting to server... try again in a second.";
+      return;
+    }
+
+    // Save player info to Firebase under their unique Anonymous UID
+    firebase.database().ref("hunt/players/" + user.uid).set({
+      name: name,
+      joinedAt: firebase.database.ServerValue.TIMESTAMP,
+      ready: true
+    }).then(() => {
+      localStorage.setItem("scavPlayerName", name);
+      document.getElementById("join-btn").disabled = true;
+      document.getElementById("join-btn").innerText = "Waiting for team...";
+      errorMsg.innerText = "";
+    });
+  }
+
+  // 4. Trigger game start for all 5 devices simultaneously
+  function startGame() {
+    firebase.database().ref("hunt/gameState").update({
+      status: "playing",
+      currentClue: 1,
+      startTime: firebase.database.ServerValue.TIMESTAMP
+    });
+  }
+
+  // 5. Hide registration screen automatically when the game starts
+  firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
+    if (snapshot.val() === "playing") {
+      document.getElementById("registration-screen").style.display = "none";
+      // Show your main game container or start your first p5.js sketch here!
+    }
+  });
+</script>
