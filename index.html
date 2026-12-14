@@ -1,3 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Team Scavenger Hunt - QR Test</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      /* Prevents iOS Safari rubber-band bounce */
+      overscroll-behavior: none;
+      touch-action: none;
+      /* Disables browser panning and zooming */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+  <script src="/scripts/p5.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-database-compat.js"></script>
+  <!-- Full QR Code Scanner CDN link -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+</head>
+
+<body>
+
+
 <div id="registration-screen">
   <h2>Mother's Day Scavenger Hunt</h2>
   <p>Enter the family code and choose your name to join the team.</p>
@@ -103,3 +138,7 @@
     }
   });
 </script>
+
+
+</body>
+</html>
