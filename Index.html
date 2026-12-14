@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Team Scavenger Hunt - QR Test</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      /* Prevents iOS Safari rubber-band bounce */
+      overscroll-behavior: none;
+      touch-action: none;
+      /* Disables browser panning and zooming */
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #qr-reader {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+      border: 3px solid #ff6600;
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+
+    a {
+      color: white;
+    }
+  </style>
+  <!-- Full p5.js CDN link -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+  <!-- Full Firebase App & Realtime Database CDN links -->
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-database-compat.js"></script>
+  <!-- Full QR Code Scanner CDN link -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+</head>
+
+<body>
+  TEST<P>
+  <div id="qr-reader"></div>
+  <script src="sketch.js"></script>
+  <P>
+    <a href="pfivetest/index.html">Ball</a>
+  <P>
+
+    <a href="Combination/index.html">Combination</a>
+</body>
+
+</html>
