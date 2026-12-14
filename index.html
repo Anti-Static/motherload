@@ -68,13 +68,13 @@
       messagingSenderId: "287139366648",
       appId: "1:287139366648:web:21e07b17347343167cdd0d"
     };
-
+    firebase.initializeApp(firebaseConfig);
 
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
     // 1. Sign in anonymously on page load
     firebase.auth().signInAnonymously().catch((error) => {
-      console.error("Auth failed:", error);
+      document.getElementById("error-msg").innerText = "Auth failed: " + error.message;
     });
 
     // 2. Listen for players joining in real time
