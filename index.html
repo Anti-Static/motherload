@@ -120,8 +120,9 @@
       const playerEntries = Object.values(players);
       document.getElementById("player-count").innerText = playerEntries.length;
 
-      playerEntries.forEach((p) => {
-        const li = document.createElement("li");
+      playerEntries.forEach((p, index) => {
+        const directItems = [document.querySelectorAll('#lobby-list > li')];
+        const li = directItems[index];
         li.style.display = "flex";
         li.style.alignItems = "center";
         li.style.gap = "10px";
