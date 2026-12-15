@@ -115,14 +115,16 @@
     playersRef.on("value", (snapshot) => {
       const players = snapshot.val() || {};
       const lobbyList = document.getElementById("lobby-list");
-      //lobbyList.innerHTML = "";
+      const listItems = [...lobbyList.querySelectorAll("li")];
 
       const playerEntries = Object.values(players);
       document.getElementById("player-count").innerText = playerEntries.length;
 
-      playerEntries.forEach((p, index) => {
-        const directItems = [document.querySelectorAll('#lobby-list > li')];
-        const li = directItems[index];
+      playerEntries.forEach((p, idex) => {
+        const li = listItems[index];
+        if (!li) return;
+        li.innerHTML = "";
+
         li.style.display = "flex";
         li.style.alignItems = "center";
         li.style.gap = "10px";
