@@ -50,6 +50,10 @@ input {
   box-sizing: border-box;
 }
 
+#registration-screen{
+  width:360px;
+}
+
 #lobby-list {
   color: white;
   /*background-image: radial-gradient(100% 100% at 0% 0%, #555 0%, #211000 100%);*/
