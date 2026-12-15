@@ -18,53 +18,59 @@
   v1<BR>
   <div id="parent">
     <div id="registration-screen">
-      <h2 class="title">TITLE PAGE</h2>
+      <h1 class="title">TITLE PAGE</h1>
+      <button id="join-btn" class="button-29" onclick="joinPlayer()">JOIN</button>
+      <div id="interface" style="display:none">
+        <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
+      <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
+        <div class="avatar-parent">
+        <div class="avatar-wrapper">
+          <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;" />
+          <label for="avatar-input" class="avatarAddBtn">
+            +
+          </label>
 
-      <div id="interface">
-        <input type="text" id="room-code" placeholder="4-Digit Room Code" maxlength="4" /><br><br>
-        <input type="text" id="player-name" placeholder="Enter your username" maxlength="15" /><br><br>
+          <br><br>
+          <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
+        </div>
+        </div>
+        <BR>
+        <button class="button-29" id="register-btn" onclick="registerPlayer()">REGISTER</button>
 
-        <!-- Opens front-facing camera on mobile -->
-        <label for="avatar-input" style="display:inline-block; padding:10px 15px; background:#007bff; color:white; border-radius:6px; cursor:pointer;">
-          Avatar
-        </label>
+    </div>
 
 
-        <br><br>
-        <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;  border:3px solid #ff6600;" />
-        <br><br>
-        <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
-        <br>
 
-        <button id="join-btn" onclick="registerPlayer()">Join</button>
 
-      </div>
       <p id="error-msg" style="color: red;"></p>
 
-      <h3 class="label">Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
 
-      <ul id="lobby-list" style="list-style:none; padding:0;">
-        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-          <span style="color:#888;">Player 1</span>
-        </li>
-        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-          <span style="color:#888;">Player 2</span>
-        </li>
-        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-          <span style="color:#888;">Player 3</span>
-        </li>
-        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-          <span style="color:#888;">Player 4</span>
-        </li>
-        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-          <span style="color:#888;">Player 5</span>
-        </li>
-      </ul>
+      <div id="lobby-list">
+        <h3>Team Lobby</h3>
+        <h2>(<span id="player-count">0</span>/5 Ready)</h2>
+        <ul style="list-style:none; padding:0;">
+          <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+            <span class="playerName">Player 1</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+            <span class="playerName">Player 2</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+            <span class="playerName">Player 3</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+            <span class="playerName">Player 4</span>
+          </li>
+          <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+            <span class="playerName">Player 5</span>
+          </li>
+        </ul>
+      </div>
 
       <button id="start-game-btn" style="display:none;" onclick="startGame()">Everyone is Here - Start Hunt!</button>
     </div>
@@ -160,6 +166,11 @@
 
 
 
+    function joinPlayer() {
+      document.getElementById("join-btn").style.display = "none";
+      document.getElementById("interface").style.display = "block";
+      document.getElementById("lobby-list").style.display = "none";
+    }
     // Updated Register Function
     function registerPlayer() {
       const code = document.getElementById("room-code").value.trim();
@@ -192,8 +203,8 @@
         ready: true
       }).then(() => {
         localStorage.setItem("scavPlayerName", name);
-        document.getElementById("join-btn").disabled = true;
-        document.getElementById("join-btn").innerText = "Waiting for team...";
+        document.getElementById("register-btn").disabled = true;
+        document.getElementById("register-btn").innerText = "Waiting for team...";
         document.getElementById("interface").style.display = "none";
         errorMsg.innerText = "";
       });
