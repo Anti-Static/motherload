@@ -32,8 +32,8 @@
     #parent {
         display: flex;
         justify-content: center; /* Centers horizontally */
-        align-items: center;     /* Centers vertically */
-          height: 100vh;           /* Parent needs a defined height for vertical centering */
+        /*align-items: center;     /* Centers vertically */
+        height: 100vh;           /* Parent needs a defined height for vertical centering */
     }
     #lobby-list{
         color: white;
