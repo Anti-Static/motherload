@@ -42,12 +42,28 @@
       <p id="error-msg" style="color: red;"></p>
 
       <h3 class="label">Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
+
       <ul id="lobby-list" style="list-style:none; padding:0;">
-        <li>Player 1</li>
-        <li>Player 2</li>
-        <li>Player 3</li>
-        <li>Player 4</li>
-        <li>Player 5</li>
+        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+          <span style="color:#888;">Player 1</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+          <span style="color:#888;">Player 2</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+          <span style="color:#888;">Player 3</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+          <span style="color:#888;">Player 4</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+          <img src="elements/Avatar2.svg" style="width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+          <span style="color:#888;">Player 5</span>
+        </li>
       </ul>
 
       <button id="start-game-btn" style="display:none;" onclick="startGame()">Everyone is Here - Start Hunt!</button>
@@ -113,42 +129,35 @@
     // Updated Lobby Listener (renders each player's selfie + username)
     firebase.database().ref("hunt/players").on("value", (snapshot) => {
       const players = snapshot.val() || {};
-      const playerEntries = Object.values(players);
+      // Sort by joinedAt so Player 1 stays in slot 1 as others join
+      const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
       document.getElementById("player-count").innerText = playerEntries.length;
 
       const lobbyList = document.getElementById("lobby-list");
       const listItems = [...lobbyList.querySelectorAll("li")];
 
-      playerEntries.forEach((p, index) => {
-        const li = listItems[index];
-        if (!li) return;
+      listItems.forEach((li, index) => {
+        const img = li.querySelector("img");
+        const span = li.querySelector("span");
+        const player = playerEntries[index];
 
-        li.innerHTML = "";
-        li.style.display = "flex";
-        li.style.alignItems = "center";
-        li.style.gap = "10px";
-        li.style.marginBottom = "8px";
-
-        const img = document.createElement("img");
-        img.src = p.avatar || "";
-        img.style.width = "80px";
-        img.style.height = "80px";
-        img.style.borderRadius = "50%";
-        img.style.objectFit = "cover";
-
-        const span = document.createElement("span");
-        span.innerText = `✅ ${p.name}`;
-        span.style.color = "white";
-
-        li.appendChild(img);
-        li.appendChild(span);
+        if (player) {
+          // Slot is filled: swap in registered player's selfie and name
+          img.src = player.avatar || "elements/Avatar2.svg";
+          span.innerText = `✅ ${player.name}`;
+          span.style.color = "white";
+        } else {
+          // Slot is open: ensure default placeholder is shown
+          img.src = "elements/Avatar2.svg";
+          span.innerText = `Player ${index + 1}`;
+          span.style.color = "#888";
+        }
       });
 
-      if (playerEntries.length >= 5) {
-        document.getElementById("start-game-btn").style.display = "block";
-      }
+      document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
     });
+
 
 
     // Updated Register Function
@@ -209,4 +218,5 @@
   </script>
 
 </body>
+
 </html>
