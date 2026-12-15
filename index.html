@@ -150,6 +150,7 @@
 
         if (player) {
           // Slot is filled: swap in registered player's selfie and name
+          img.style.opacity = 1;
           img.src = player.avatar || "elements/Avatar2.svg";
           span.innerText = `✅ ${player.name}`;
           span.style.color = "white";
