@@ -113,7 +113,9 @@
       // Updated Lobby Listener (renders each player's selfie + username)
       const playerEntries = Object.values(players);
       document.getElementById("player-count").innerText = playerEntries.length;
-
+      console.log("players length:");
+      console.log(playerEntries.length);
+      console.log(playerEntries);
       // 1. Grab the existing placeholder <li> elements
       const lobbyList = document.getElementById("lobby-list");
       const listItems = [...lobbyList.querySelectorAll("li")];
