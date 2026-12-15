@@ -17,6 +17,25 @@ body.game-active {
   overscroll-behavior: none;
 }
 
+.video-banner {
+  position: relative;
+  width: 360px;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 12px; /* Optional: rounds the corners */
+}
+
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;     /* Ensures it fills the 360x100 box without stretching */
+  pointer-events: none;  /* Prevents tapping/pausing on phones */
+  z-index: 1;
+}
+
 canvas {
   touch-action: none;
   user-select: none;
