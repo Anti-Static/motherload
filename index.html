@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Team Scavenger Hunt - QR Test</title>
+  <link rel="stylesheet" href="style.css">
+  <title>Team Scavenger Hunt</title>
   <style>
     html,
     body {
@@ -16,11 +17,13 @@
       position: fixed;
       overscroll-behavior: none;
     }
-
     canvas {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
+    }
+    .title{
+
     }
   </style>
   <script src="scripts/p5.min.js"></script>
@@ -33,28 +36,29 @@
 
 <body>
 
-
+<div id="parent">
   <div id="registration-screen">
-    <h2>Mother's Day Scavenger Hunt</h2>
-    <p>Enter the family code, pick a username, and snap a selfie!</p>
+    <h2 class="title">TITLE PAGE</h2>
 
     <input type="text" id="room-code" placeholder="4-Digit Room Code" maxlength="4" /><br><br>
     <input type="text" id="player-name" placeholder="Enter your username" maxlength="15" /><br><br>
 
     <!-- Opens front-facing camera on mobile -->
     <label for="avatar-input" style="display:inline-block; padding:10px 15px; background:#007bff; color:white; border-radius:6px; cursor:pointer;">
-      📸 Take Selfie Avatar
+      Avatar
     </label>
-    <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
+
 
     <br><br>
-    <img id="avatar-preview" style="display:none; width:90px; height:90px; border-radius:50%; object-fit:cover; border:3px solid #28a745;" />
+    <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:400px; height:400px;  border:3px solid #28a745;" />
+    <br><br>
+      <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
     <br><br>
 
-    <button id="join-btn" onclick="registerPlayer()">Join Hunt</button>
+    <button id="join-btn" onclick="registerPlayer()">Join</button>
     <p id="error-msg" style="color: red;"></p>
 
-    <h3>Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
+    <h3 class="label">Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
     <ul id="lobby-list" style="list-style:none; padding:0;"></ul>
 
     <button id="start-game-btn" style="display:none;" onclick="startGame()">Everyone is Here - Start Hunt!</button>
@@ -209,7 +213,7 @@
       }
     });
   </script>
-
+</div>
 
 </body>
 
