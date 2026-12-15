@@ -45,12 +45,15 @@ input {
 #lobby-list {
   color: white;
 }
-
-li {
+#lobby-list ul {
+  list-style: none;
+  padding: 0;
+}
+#lobby-list li {
   padding: 8px 12px;
   background-color: #111;
 }
 
-li:nth-child(even) {
+#lobby-list li:nth-child(even) {
   background-color: #222;
 }
