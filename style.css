@@ -6,6 +6,8 @@ body {
   width: 100%;
   min-height: 100%;
   font-family: Sans-Serif;
+  background-image: linear-gradient(rgba(80, 40, 0, .7) .1em, transparent .1em), linear-gradient(90deg, rgba(80, 40, 0, .7) .1em, transparent .1em);
+  background-size: 20px 20px;
 }
 
 /* Add this class via JS when your p5.js game starts to lock scrolling during gameplay */
@@ -40,18 +42,20 @@ input {
   width:360px;
 }
 
-#parent {
+#bodyCenter {
   display: flex;
   justify-content: center;
   min-height: 100vh;
   padding: 0;
   margin:20px;
-  width:360px;
   box-sizing: border-box;
+}
+#phoneWindow{
+  width:360px;
 }
 
 #registration-screen{
-  width:360px;
+  width:100%;
 }
 
 #lobby-list {
