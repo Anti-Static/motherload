@@ -152,7 +152,7 @@
           // Slot is filled: swap in registered player's selfie and name
           img.style.opacity = 1;
           img.src = player.avatar || "elements/Avatar2.svg";
-          span.innerText = `✅ ${player.name}`;
+          span.innerText = `${player.name}`;
           span.style.color = "white";
         } else {
           // Slot is open: ensure default placeholder is shown
@@ -207,6 +207,7 @@
         document.getElementById("register-btn").disabled = true;
         document.getElementById("register-btn").innerText = "Waiting for team...";
         document.getElementById("interface").style.display = "none";
+        document.getElementById("lobby-list").style.display = "block";
         errorMsg.innerText = "";
       });
     }
