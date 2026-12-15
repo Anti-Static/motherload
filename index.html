@@ -15,7 +15,7 @@
 </head>
 
 <body>
-
+  v1<BR>
   <div id="parent">
     <div id="registration-screen">
       <h2 class="title">TITLE PAGE</h2>
@@ -53,84 +53,78 @@
       <button id="start-game-btn" style="display:none;" onclick="startGame()">Everyone is Here - Start Hunt!</button>
     </div>
 
+  </div>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO_vBSXmplwDPqhK0bGERsiCnVYkVxPDM",
+      databaseURL: "https://scav-5e589-default-rtdb.firebaseio.com/",
+      authDomain: "scav-5e589.firebaseapp.com",
+      projectId: "scav-5e589",
+      storageBucket: "scav-5e589.appspot.com",
+      messagingSenderId: "287139366648",
+      appId: "1:287139366648:web:21e07b17347343167cdd0d"
+    };
+    firebase.initializeApp(firebaseConfig);
 
-    <script>
-      const firebaseConfig = {
-        apiKey: "AIzaSyBO_vBSXmplwDPqhK0bGERsiCnVYkVxPDM",
-        databaseURL: "https://scav-5e589-default-rtdb.firebaseio.com/",
-        authDomain: "scav-5e589.firebaseapp.com",
-        projectId: "scav-5e589",
-        storageBucket: "scav-5e589.appspot.com",
-        messagingSenderId: "287139366648",
-        appId: "1:287139366648:web:21e07b17347343167cdd0d"
-      };
-      firebase.initializeApp(firebaseConfig);
+    const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
-      const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
+    // 1. Sign in anonymously on page load
+    firebase.auth().signInAnonymously().catch((error) => {
+      document.getElementById("error-msg").innerText = "Auth failed: " + error.message;
+    });
 
-      // 1. Sign in anonymously on page load
-      firebase.auth().signInAnonymously().catch((error) => {
-        document.getElementById("error-msg").innerText = "Auth failed: " + error.message;
-      });
+    let playerAvatarDataUrl = ""; // Holds the compressed selfie string
 
-      let playerAvatarDataUrl = ""; // Holds the compressed selfie string
+    // Crop to square & shrink to 240x240px so it saves cleanly in Realtime Database
+    function handleSelfie(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-      // Crop to square & shrink to 240x240px so it saves cleanly in Realtime Database
-      function handleSelfie(event) {
-        const file = event.target.files[0];
-        if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 240;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
 
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = new Image();
-          img.onload = function() {
-            const canvas = document.createElement("canvas");
-            const size = 240;
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
+          // Center-crop the image to a square
+          const minSide = Math.min(img.width, img.height);
+          const startX = (img.width - minSide) / 2;
+          const startY = (img.height - minSide) / 2;
 
-            // Center-crop the image to a square
-            const minSide = Math.min(img.width, img.height);
-            const startX = (img.width - minSide) / 2;
-            const startY = (img.height - minSide) / 2;
+          ctx.drawImage(img, startX, startY, minSide, minSide, 0, 0, size, size);
 
-            ctx.drawImage(img, startX, startY, minSide, minSide, 0, 0, size, size);
+          // Compress as 70% quality JPEG (~4-8 KB)
+          playerAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.7);
 
-            // Compress as 70% quality JPEG (~4-8 KB)
-            playerAvatarDataUrl = canvas.toDataURL("image/jpeg", 0.7);
-
-            // Show circular preview on screen
-            const preview = document.getElementById("avatar-preview");
-            preview.src = playerAvatarDataUrl;
-            preview.style.display = "inline-block";
-          };
-          img.src = e.target.result;
+          // Show circular preview on screen
+          const preview = document.getElementById("avatar-preview");
+          preview.src = playerAvatarDataUrl;
+          preview.style.display = "inline-block";
         };
-        reader.readAsDataURL(file);
-      }
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-      // Updated Lobby Listener (renders each player's selfie + username)
+    // Updated Lobby Listener (renders each player's selfie + username)
+    firebase.database().ref("hunt/players").on("value", (snapshot) => {
+      const players = snapshot.val() || {};
       const playerEntries = Object.values(players);
+
       document.getElementById("player-count").innerText = playerEntries.length;
-      console.log("players length:");
-      console.log(playerEntries.length);
-      console.log(playerEntries);
-      // 1. Grab the existing placeholder <li> elements
+
       const lobbyList = document.getElementById("lobby-list");
       const listItems = [...lobbyList.querySelectorAll("li")];
 
       playerEntries.forEach((p, index) => {
-        // 2. Match the player to the placeholder <li> at the same index
         const li = listItems[index];
-
-        // Safety check in case more players join than you have placeholders
         if (!li) return;
 
-        // 3. Clear out the placeholder text/content inside this specific <li>
         li.innerHTML = "";
-
-        // 4. Apply your flex styles to the existing <li>
         li.style.display = "flex";
         li.style.alignItems = "center";
         li.style.gap = "10px";
@@ -147,75 +141,72 @@
         span.innerText = `✅ ${p.name}`;
         span.style.color = "white";
 
-        // 5. Append the new avatar and name into the cleared <li>
         li.appendChild(img);
         li.appendChild(span);
       });
 
-
       if (playerEntries.length >= 5) {
         document.getElementById("start-game-btn").style.display = "block";
       }
-      });
+    });
 
-      // Updated Register Function
-      function registerPlayer() {
-        const code = document.getElementById("room-code").value.trim();
-        const name = document.getElementById("player-name").value.trim();
-        const errorMsg = document.getElementById("error-msg");
 
-        if (code !== SECRET_ROOM_CODE) {
-          errorMsg.innerText = "Incorrect room code!";
-          return;
-        }
-        if (!name) {
-          errorMsg.innerText = "Please enter a username.";
-          return;
-        }
-        if (!playerAvatarDataUrl) {
-          errorMsg.innerText = "Please take a selfie avatar first!";
-          return;
-        }
+    // Updated Register Function
+    function registerPlayer() {
+      const code = document.getElementById("room-code").value.trim();
+      const name = document.getElementById("player-name").value.trim();
+      const errorMsg = document.getElementById("error-msg");
 
-        const user = firebase.auth().currentUser;
-        if (!user) {
-          errorMsg.innerText = "Connecting to server... try again in a second.";
-          return;
-        }
-
-        firebase.database().ref("hunt/players/" + user.uid).set({
-          name: name,
-          avatar: playerAvatarDataUrl,
-          joinedAt: firebase.database.ServerValue.TIMESTAMP,
-          ready: true
-        }).then(() => {
-          localStorage.setItem("scavPlayerName", name);
-          document.getElementById("join-btn").disabled = true;
-          document.getElementById("join-btn").innerText = "Waiting for team...";
-          document.getElementById("interface").style.display = "none";
-          errorMsg.innerText = "";
-        });
+      if (code !== SECRET_ROOM_CODE) {
+        errorMsg.innerText = "Incorrect room code!";
+        return;
+      }
+      if (!name) {
+        errorMsg.innerText = "Please enter a username.";
+        return;
+      }
+      if (!playerAvatarDataUrl) {
+        errorMsg.innerText = "Please take a selfie avatar first!";
+        return;
       }
 
-      // 4. Trigger game start for all 5 devices simultaneously
-      function startGame() {
-        firebase.database().ref("hunt/gameState").update({
-          status: "playing",
-          currentClue: 1,
-          startTime: firebase.database.ServerValue.TIMESTAMP
-        });
+      const user = firebase.auth().currentUser;
+      if (!user) {
+        errorMsg.innerText = "Connecting to server... try again in a second.";
+        return;
       }
 
-      // 5. Hide registration screen automatically when the game starts
-      firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
-        if (snapshot.val() === "playing") {
-          document.getElementById("registration-screen").style.display = "none";
-          // Show your main game container or start your first p5.js sketch here!
-        }
+      firebase.database().ref("hunt/players/" + user.uid).set({
+        name: name,
+        avatar: playerAvatarDataUrl,
+        joinedAt: firebase.database.ServerValue.TIMESTAMP,
+        ready: true
+      }).then(() => {
+        localStorage.setItem("scavPlayerName", name);
+        document.getElementById("join-btn").disabled = true;
+        document.getElementById("join-btn").innerText = "Waiting for team...";
+        document.getElementById("interface").style.display = "none";
+        errorMsg.innerText = "";
       });
-    </script>
-  </div>
+    }
+
+    // 4. Trigger game start for all 5 devices simultaneously
+    function startGame() {
+      firebase.database().ref("hunt/gameState").update({
+        status: "playing",
+        currentClue: 1,
+        startTime: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+
+    // 5. Hide registration screen automatically when the game starts
+    firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
+      if (snapshot.val() === "playing") {
+        document.getElementById("registration-screen").style.display = "none";
+        // Show your main game container or start your first p5.js sketch here!
+      }
+    });
+  </script>
 
 </body>
-
 </html>
