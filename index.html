@@ -135,8 +135,6 @@
         li.appendChild(img);
         li.appendChild(span);
         lobbyList.appendChild(li);
-
-        document.getElementById("interface").style.display = "none";
       });
 
       if (playerEntries.length >= 5) {
@@ -178,6 +176,7 @@
         localStorage.setItem("scavPlayerName", name);
         document.getElementById("join-btn").disabled = true;
         document.getElementById("join-btn").innerText = "Waiting for team...";
+        document.getElementById("interface").style.display = "none";
         errorMsg.innerText = "";
       });
     }
