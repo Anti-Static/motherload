@@ -20,22 +20,25 @@
   <div id="registration-screen">
     <h2 class="title">TITLE PAGE</h2>
 
-    <input type="text" id="room-code" placeholder="4-Digit Room Code" maxlength="4" /><br><br>
-    <input type="text" id="player-name" placeholder="Enter your username" maxlength="15" /><br><br>
+    <div id="interface">
+      <input type="text" id="room-code" placeholder="4-Digit Room Code" maxlength="4" /><br><br>
+      <input type="text" id="player-name" placeholder="Enter your username" maxlength="15" /><br><br>
 
-    <!-- Opens front-facing camera on mobile -->
-    <label for="avatar-input" style="display:inline-block; padding:10px 15px; background:#007bff; color:white; border-radius:6px; cursor:pointer;">
-      Avatar
-    </label>
+      <!-- Opens front-facing camera on mobile -->
+      <label for="avatar-input" style="display:inline-block; padding:10px 15px; background:#007bff; color:white; border-radius:6px; cursor:pointer;">
+        Avatar
+      </label>
 
 
-    <br><br>
-    <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;  border:3px solid #ff6600;" />
-    <br><br>
-      <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
-    <br>
+      <br><br>
+      <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;  border:3px solid #ff6600;" />
+      <br><br>
+        <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
+      <br>
 
-    <button id="join-btn" onclick="registerPlayer()">Join</button>
+      <button id="join-btn" onclick="registerPlayer()">Join</button>
+
+    </div>
     <p id="error-msg" style="color: red;"></p>
 
     <h3 class="label">Team Lobby (<span id="player-count">0</span>/5 Ready)</h3>
@@ -132,6 +135,8 @@
         li.appendChild(img);
         li.appendChild(span);
         lobbyList.appendChild(li);
+
+        document.getElementById("interface").style.display = "none";
       });
 
       if (playerEntries.length >= 5) {
