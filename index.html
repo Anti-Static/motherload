@@ -30,7 +30,7 @@
 
 
     <br><br>
-    <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:320px; height:320px;  border:3px solid #ff6600;" />
+    <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;  border:3px solid #ff6600;" />
     <br><br>
       <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
     <br>
@@ -66,7 +66,7 @@
 
     let playerAvatarDataUrl = ""; // Holds the compressed selfie string
 
-    // Crop to square & shrink to 120x120px so it saves cleanly in Realtime Database
+    // Crop to square & shrink to 240x240px so it saves cleanly in Realtime Database
     function handleSelfie(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -76,7 +76,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const size = 120;
+          const size = 240;
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext("2d");
@@ -120,8 +120,8 @@
 
         const img = document.createElement("img");
         img.src = p.avatar || "";
-        img.style.width = "40px";
-        img.style.height = "40px";
+        img.style.width = "80px";
+        img.style.height = "80px";
         img.style.borderRadius = "50%";
         img.style.objectFit = "cover";
 
