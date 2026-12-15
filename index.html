@@ -115,7 +115,7 @@
     playersRef.on("value", (snapshot) => {
       const players = snapshot.val() || {};
       const lobbyList = document.getElementById("lobby-list");
-      lobbyList.innerHTML = "";
+      //lobbyList.innerHTML = "";
 
       const playerEntries = Object.values(players);
       document.getElementById("player-count").innerText = playerEntries.length;
