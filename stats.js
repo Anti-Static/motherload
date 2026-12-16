@@ -40,16 +40,21 @@ async function setup() {
 
   // Replace fetchPlayersFromFirebase('0510'); in setup() with this:
   firebase.auth().onAuthStateChanged((user) => {
-    if (user) {
-      console.log("Auth ready! Signed in as:", user.uid);
-      fetchPlayersFromFirebase('0510');
-    } else {
-      console.log("Not signed in yet, signing in anonymously...");
-      firebase.auth().signInAnonymously().catch((err) => {
-        console.error("Anonymous sign-in failed:", err);
-      });
+  if (user && !user.isAnonymous) {
+    console.log("Admin signed in:", user.email, user.uid);
+    fetchPlayersFromFirebase('0510');
+  } else {
+    // Prompt for admin password (or wire to an HTML login form)
+    const adminEmail = "your-email@example.com";
+    const adminPassword = prompt("Enter Admin Password:");
+
+    if (adminPassword) {
+      firebase.auth().signInWithEmailAndPassword(adminEmail, adminPassword)
+        .then(() => console.log("Admin login successful!"))
+        .catch((err) => console.error("Admin login failed:", err));
     }
-  });
+  }
+});
 
   console.log("setup done");
 }
@@ -141,7 +146,7 @@ async function fetchPlayersFromFirebase(roomCode) {
       console.error("Database returned error or empty data:", data);
       return;
     }
-
+//K!netic45%
     const entries = Object.values(data);
     players = await Promise.all(
       entries.map(async (playerData, index) => {
