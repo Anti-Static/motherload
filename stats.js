@@ -38,7 +38,19 @@ async function setup() {
     color(0, 150, 255)
   );
 
-  fetchPlayersFromFirebase('0510');
+  // Replace fetchPlayersFromFirebase('0510'); in setup() with this:
+  firebase.auth().onAuthStateChanged((user) => {
+    if (user) {
+      console.log("Auth ready! Signed in as:", user.uid);
+      fetchPlayersFromFirebase('0510');
+    } else {
+      console.log("Not signed in yet, signing in anonymously...");
+      firebase.auth().signInAnonymously().catch((err) => {
+        console.error("Anonymous sign-in failed:", err);
+      });
+    }
+  });
+
   console.log("setup done");
 }
 
