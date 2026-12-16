@@ -99,7 +99,7 @@ window.setup = async function() {
   console.log("loading images");
   createCanvas(390, 844);
   defaultAvatar = await loadImage('../elements/Avatar2.svg');
-  fetchPlayersFromFirebase('YOUR_ROOM_CODE');
+  fetchPlayersFromFirebase('0510');
 };
 
 function fetchPlayersFromFirebase(roomCode) {
