@@ -29,7 +29,7 @@ async function setup() {
     console.warn('Could not load defaultAvatar:', err);
   }
 
-  playerScores =;
+  playerScores = new Array(30, 10, 120, 80, 40);
   playerColors = [
     color(255, 0, 0),
     color(0, 255, 0),
