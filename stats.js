@@ -143,25 +143,19 @@ function rectBottomLeft(x, y, w, h) {
   rect(x, y - h, w, h);
 }
 
-async function fetchPlayersFromFirebase(roomCode) {
-  console.log("1. Fetching players for room:", roomCode);
-
+async function fetchPlayersFromFirebase() {
   try {
     const user = firebase.auth().currentUser;
-    if (!user) {
-      console.warn("No authenticated user found yet.");
-      return;
-    }
+    console.log("1. Current user:", user ? { uid: user.uid, email: user.email, isAnon: user.isAnonymous } : "NONE");
+    if (!user) return;
 
-    // Get the user's live Firebase Auth ID token
-    const token = await user.getIdToken();
+    // Force a fresh ID token (true) so stale tokens don't cause Permission denied
+    const token = await user.getIdToken(true);
+    const dbUrl = firebase.app().options.databaseURL.replace(/\/+$/, "");
+    const url = `${dbUrl}/hunt/players.json?auth=${token}`;
 
-    // Build the exact REST URL using your config's databaseURL
-    const dbUrl = firebase.app().options.databaseURL.replace(/\/$/, "");
+    console.log("2. Requesting URL:", `${dbUrl}/hunt/players.json?auth=TOKEN_PRESENT_${!!token}`);
 
-    const url = `${dbUrl}/rooms/${roomCode}/players.json?auth=${token}`;
-
-    console.log("2. Requesting via HTTPS REST...");
     const response = await fetch(url);
     const data = await response.json();
 
@@ -172,23 +166,24 @@ async function fetchPlayersFromFirebase(roomCode) {
       return;
     }
 
-    const entries = Object.values(data);
+    const entries = Object.entries(data);
     players = await Promise.all(
-      entries.map(async (playerData, index) => {
+      entries.map(async ([uid, playerData], index) => {
         let img = null;
-        const avatarSource = playerData.avatar || playerData.photoURL;
+        const avatarSource = playerData.avatar || playerData.photoURL || playerData.selfie;
 
         if (avatarSource) {
           try {
             img = await loadImage(avatarSource);
-            console.log(`4. Loaded avatar for ${playerData.username}`);
+            console.log(`4. Loaded avatar for ${playerData.username || playerData.name}`);
           } catch (err) {
-            console.error(`Avatar failed to load for ${playerData.username}:`, err);
+            console.error("Avatar failed to load:", err);
           }
         }
 
         return {
-          username: playerData.username || `Player ${index + 1}`,
+          uid: uid,
+          username: playerData.username || playerData.name || `Player ${index + 1}`,
           score: playerData.score || 0,
           img: img
         };
