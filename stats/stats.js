@@ -14,6 +14,7 @@ let players = [];
 let defaultAvatar;
 
 function setup() {
+  console.log("setup ran");
   playerScores[0] = 30;
   playerScores[1] = 10;
   playerScores[2] = 120;
@@ -59,7 +60,6 @@ function draw() {
   for (let [index, s] of playerScores.entries()) {
     let barX = w * index;
     let centerX = barX + w / 2;
-    console.log("pl");
     // 1. Draw the score bar
     fill(playerColors[index]);
     noStroke();
@@ -67,7 +67,7 @@ function draw() {
 
     // 2. Get the matching player data (with safe fallbacks)
     let player = players[index];
-    console.log(player);
+    //console.log(player);
     let avatarToDraw = (player && player.img) ? player.img : defaultAvatar;
     let displayName = (player && player.username) ? player.username : `Player ${index + 1}`;
 
@@ -103,6 +103,7 @@ function preload() {
 }
 
 function fetchPlayersFromFirebase(roomCode) {
+  console.log("fetchPlayersFromFirebase");
   // Adjust this path to match your exact Firebase Realtime Database structure
   const playersRef = firebase.database().ref(`rooms/${roomCode}/players`);
 
