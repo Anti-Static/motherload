@@ -96,7 +96,7 @@ function rectBottomLeft(x, y, w, h) {
 
 function preload() {
   // Fallback image while Firebase loads or if a player has no selfie
-  defaultAvatar = loadImage('elements/Avatar2.svg');
+  defaultAvatar = loadImage('../elements/Avatar2.svg');
 }
 
 function fetchPlayersFromFirebase(roomCode) {
