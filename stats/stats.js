@@ -40,6 +40,7 @@ function setup() {
   );
   
   fetchPlayersFromFirebase('0510');
+  console.log("room code sent");
 }
 
 
@@ -95,6 +96,7 @@ function rectBottomLeft(x, y, w, h) {
 
 
 function preload() {
+  console.log("loading images");
   // Fallback image while Firebase loads or if a player has no selfie
   defaultAvatar = loadImage('../elements/Avatar2.svg');
 }
