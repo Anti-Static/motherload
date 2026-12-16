@@ -95,12 +95,12 @@ function rectBottomLeft(x, y, w, h) {
 }
 
 
-
-function preload() {
+window.setup = async function() {
   console.log("loading images");
-  // Fallback image while Firebase loads or if a player has no selfie
-  defaultAvatar = loadImage('../elements/Avatar2.svg');
-}
+  createCanvas(390, 844);
+  defaultAvatar = await loadImage('../elements/Avatar2.svg');
+  fetchPlayersFromFirebase('YOUR_ROOM_CODE');
+};
 
 function fetchPlayersFromFirebase(roomCode) {
   console.log("fetchPlayersFromFirebase");
