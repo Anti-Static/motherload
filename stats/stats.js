@@ -38,7 +38,7 @@ function setup() {
     false
   }
   );
-  
+
   fetchPlayersFromFirebase('0510');
   console.log("room code sent");
 }
@@ -59,7 +59,7 @@ function draw() {
   for (let [index, s] of playerScores.entries()) {
     let barX = w * index;
     let centerX = barX + w / 2;
-
+    console.log("pl");
     // 1. Draw the score bar
     fill(playerColors[index]);
     noStroke();
