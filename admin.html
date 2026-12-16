@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="style.css">
+  <title>Team Scavenger Hunt</title>
+  <script src="scripts/p5.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <!-- Full QR Code Scanner CDN link -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+</head>
+
+<body>
+
+  <div id="bodyCenter">
+    <div id="phoneWindow">
+      <div id="registration-screen">
+        <div class="video-banner">
+          <video class="bg-video" autoplay loop muted playsinline>
+            <source src="elements/mllogo.mp4" type="video/mp4">
+          </video>
+        </div>
+
+
+        <p id="error-msg" style="color: red;"></p>
+
+
+        <div id="lobby-list">
+          <h3>Team Lobby</h3>
+          <h2>(<span id="player-count">0</span>/5 Ready)</h2>
+          <ul style="list-style:none; padding:0;">
+            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+              <span class="playerName">Player 1</span>
+            </li>
+            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+              <span class="playerName">Player 2</span>
+            </li>
+            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+              <span class="playerName">Player 3</span>
+            </li>
+            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+              <span class="playerName">Player 4</span>
+            </li>
+            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+              <span class="playerName">Player 5</span>
+            </li>
+          </ul>
+        </div>
+
+        <button id="start-game-btn" style="button-29" onclick="startGame()">BEGIN</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBO_vBSXmplwDPqhK0bGERsiCnVYkVxPDM",
+      databaseURL: "https://scav-5e589-default-rtdb.firebaseio.com/",
+      authDomain: "scav-5e589.firebaseapp.com",
+      projectId: "scav-5e589",
+      storageBucket: "scav-5e589.appspot.com",
+      messagingSenderId: "287139366648",
+      appId: "1:287139366648:web:21e07b17347343167cdd0d"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    firebase.auth().signInAnonymously().catch((error) => {
+      document.getElementById("error-msg").innerText = "Auth failed: " + error.message;
+    });
+
+    let playerAvatarDataUrl = ""; // Holds the compressed selfie string
+
+    // Updated Lobby Listener (renders each player's selfie + username)
+    firebase.database().ref("hunt/players").on("value", (snapshot) => {
+      const players = snapshot.val() || {};
+      // Sort by joinedAt so Player 1 stays in slot 1 as others join
+      const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+      document.getElementById("player-count").innerText = playerEntries.length;
+
+      const lobbyList = document.getElementById("lobby-list");
+      const listItems = [...lobbyList.querySelectorAll("li")];
+
+      listItems.forEach((li, index) => {
+        const img = li.querySelector("img");
+        const span = li.querySelector("span");
+        const player = playerEntries[index];
+
+        if (player) {
+          // Slot is filled: swap in registered player's selfie and name
+          img.style.opacity = 1;
+          img.src = player.avatar || "elements/Avatar2.svg";
+          span.innerText = `${player.name}`;
+          span.style.color = "white";
+        } else {
+          // Slot is open: ensure default placeholder is shown
+          img.src = "elements/Avatar2.svg";
+          span.innerText = `Player ${index + 1}`;
+          span.style.color = "#888";
+        }
+      });
+
+      document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+    });
+
+
+    // 4. Trigger game start for all 5 devices simultaneously
+    function startGame() {
+      firebase.database().ref("hunt/gameState").update({
+        status: "playing",
+        currentClue: 1,
+        startTime: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+
+    // 5. Hide registration screen automatically when the game starts
+    firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
+      if (snapshot.val() === "playing") {
+        document.getElementById("registration-screen").style.display = "none";
+        // Show your main game container or start your first p5.js sketch here!
+      }
+    });
+  </script>
+
+
+
+</body>
+</html>
