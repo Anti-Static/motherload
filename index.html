@@ -217,23 +217,6 @@
         errorMsg.innerText = "";
       });
     }
-
-    // 4. Trigger game start for all 5 devices simultaneously
-    function startGame() {
-      firebase.database().ref("hunt/gameState").update({
-        status: "playing",
-        currentClue: 1,
-        startTime: firebase.database.ServerValue.TIMESTAMP
-      });
-    }
-
-    // 5. Hide registration screen automatically when the game starts
-    firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
-      if (snapshot.val() === "playing") {
-        document.getElementById("registration-screen").style.display = "none";
-        // Show your main game container or start your first p5.js sketch here!
-      }
-    });
   </script>
 
 </body>
