@@ -220,7 +220,7 @@
     firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
       if (snapshot.val() === "playing") {
         document.getElementById("registration-screen").style.display = "none";
-        window.location.replace("/Combination/index.html");
+        window.location.replace("Combination/index.html");
       }
     });
   </script>
