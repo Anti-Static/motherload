@@ -58,7 +58,7 @@ input {
 }
 
 #interface{
-  width:360px;
+  width:100%;
 }
 
 #bodyCenter {
@@ -125,7 +125,7 @@ h2 {
 }
 
 .button-29 {
-  width:360px;
+  width:100%;
   align-items: center;
   appearance: none;
   background-image: radial-gradient(100% 100% at 100% 0, #ff6600 0, #ff2222 100%);
