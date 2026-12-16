@@ -12,7 +12,7 @@ let playerColors = new Array();
 let players = new Array();
 let defaultAvatar;
 
-let barGap = 10;
+let barGap = 5;
 
 let refreshTimer = null;
 
