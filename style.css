@@ -94,7 +94,7 @@ input {
 #lobby-list li {
   padding: 8px;
   border-radius: 48px;
-  opacity: .3;
+  opacity: .2;
   background-image: linear-gradient(to right, #212121, #121212);
 }
 
