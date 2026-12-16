@@ -12,6 +12,8 @@ let playerColors = new Array();
 let players = new Array();
 let defaultAvatar;
 
+let barGap = 10;
+
 let refreshTimer = null;
 
 async function setup() {
@@ -117,7 +119,7 @@ function draw() {
 
   let startX = (VIRTUAL_W - playWindowWidth) / 2;
   let count = players.length;
-  let w = playWindowWidth / count;
+  let w = (playWindowWidth / count)-(barGap*count);
 
   // Dynamic height scaling: keeps the highest bar within 560px tall (y = 140 to 700)
   let maxBarHeight = 560;
@@ -170,7 +172,7 @@ function draw() {
 
 function rectBottomLeft(x, y, w, h) {
   rectMode(CORNER);
-  rect(x, y - h, w, h);
+  rect(x, y - h, w, h, 20);
 }
 
 async function fetchPlayersFromFirebase() {
