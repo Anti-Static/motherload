@@ -115,39 +115,36 @@ function rectBottomLeft(x, y, w, h) {
 }
 
 function fetchPlayersFromFirebase(roomCode) {
+  // 1. Check if Realtime Database can actually reach Google's servers
+  firebase.database().ref(".info/connected").on("value", (snap) => {
+    console.log("Database connected?", snap.val());
+  });
+
   console.log("1. Querying path:", `rooms/${roomCode}/players`);
   const playersRef = firebase.database().ref(`rooms/${roomCode}/players`);
 
-  playersRef.on('value', async (snapshot) => {
+  // 2. Use .get() instead of .on('value') so it doesn't hang if WebSockets are blocked
+  playersRef.get().then(async (snapshot) => {
     console.log("2. Snapshot exists?", snapshot.exists());
     const data = snapshot.val();
     console.log("3. Raw Firebase data:", data);
 
     if (!data) {
-      console.warn("No data found at this path! Check roomCode or database structure.");
+      console.warn("No data found at this path!");
       return;
     }
 
     const entries = Object.values(data);
-    console.log("4. Player entries array:", entries);
-
     players = await Promise.all(
       entries.map(async (playerData, index) => {
-        console.log(`5. Processing player ${index}:`, playerData);
-
-        let existingPlayer = players.at(index);
-        let img = existingPlayer?.img || null;
+        let img = null;
         const avatarSource = playerData.avatar || playerData.photoURL;
 
-        console.log(`   -> Username found:`, playerData.username);
-        console.log(`   -> Avatar source found:`, avatarSource ? avatarSource.slice(0, 50) + "..." : "NONE");
-
-        if (avatarSource && !img) {
+        if (avatarSource) {
           try {
             img = await loadImage(avatarSource);
-            console.log(`   -> Image loaded successfully for ${playerData.username}:`, img.width, "x", img.height);
           } catch (err) {
-            console.error(`   -> Image FAILED to load for ${playerData.username}:`, err);
+            console.error("Image failed to load:", err);
           }
         }
 
@@ -159,8 +156,8 @@ function fetchPlayersFromFirebase(roomCode) {
       })
     );
 
-    console.log("6. Final players array ready for draw():", players);
-  }, (error) => {
-    console.error("Firebase read permission or connection error:", error);
+    console.log("4. Players loaded:", players);
+  }).catch((error) => {
+    console.error("Firebase .get() error:", error);
   });
 }
