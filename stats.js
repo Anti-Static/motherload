@@ -28,7 +28,8 @@ async function setup() {
 
   // Load fallback avatar (p5.js v2.4.0 async/await)
   try {
-    defaultAvatar = await loadImage('elements/Avatar2.svg');
+    let rawDefault = await loadImage('elements/Avatar2.svg');
+    defaultAvatar = makeCircularAvatar(rawDefault);
   } catch (err) {
     console.warn('Could not load defaultAvatar:', err);
   }
@@ -121,12 +122,20 @@ function draw() {
     let avatarToDraw = (player && player.img) ? player.img : defaultAvatar;
     let displayName = (player && player.username) ? player.username : `Player ${index + 1}`;
 
-    // 3. Draw the player's avatar below the bar
     let avatarSize = 50;
+    let avatarY = 735;
+
     imageMode(CENTER);
     if (avatarToDraw) {
-      image(avatarToDraw, centerX, 735, avatarSize, avatarSize);
+      image(avatarToDraw, centerX, avatarY, avatarSize, avatarSize);
     }
+
+    // Crisp colored ring border around the avatar
+    noFill();
+    stroke(playerColors.at(index));
+    strokeWeight(2.5);
+    circle(centerX, avatarY, avatarSize);
+    noStroke();
 
     // 4. Write the username below the avatar
     fill(255);
@@ -146,7 +155,11 @@ function rectBottomLeft(x, y, w, h) {
 async function fetchPlayersFromFirebase() {
   try {
     const user = firebase.auth().currentUser;
-    console.log("1. Current user:", user ? { uid: user.uid, email: user.email, isAnon: user.isAnonymous } : "NONE");
+    console.log("1. Current user:", user ? {
+      uid: user.uid,
+      email: user.email,
+      isAnon: user.isAnonymous
+    } : "NONE");
     if (!user) return;
 
     // Force a fresh ID token (true) so stale tokens don't cause Permission denied
@@ -174,8 +187,9 @@ async function fetchPlayersFromFirebase() {
 
         if (avatarSource) {
           try {
-            img = await loadImage(avatarSource);
-            console.log(`4. Loaded avatar for ${playerData.username || playerData.name}`);
+            let rawImg = await loadImage(avatarSource);
+            img = makeCircularAvatar(rawImg);
+            console.log(`4. Loaded circular avatar for ${playerData.username || playerData.name}`);
           } catch (err) {
             console.error("Avatar failed to load:", err);
           }
@@ -194,4 +208,29 @@ async function fetchPlayersFromFirebase() {
   } catch (err) {
     console.error("Fetch failed:", err);
   }
+}
+
+
+function makeCircularAvatar(sourceImg) {
+  // Use the smaller dimension so rectangular selfies crop cleanly to a square first
+  let size = min(sourceImg.width, sourceImg.height);
+  let sx = (sourceImg.width - size) / 2;
+  let sy = (sourceImg.height - size) / 2;
+
+  // Copy a centered square from the source image
+  let squareImg = sourceImg.get(sx, sy, size, size);
+
+  // Create a circular alpha mask
+  let maskGfx = createGraphics(size, size);
+  maskGfx.pixelDensity(1);
+  maskGfx.background(0, 0); // Transparent background
+  maskGfx.fill(255);
+  maskGfx.noStroke();
+  maskGfx.circle(size / 2, size / 2, size);
+
+  // Apply the circular mask
+  squareImg.mask(maskGfx);
+  maskGfx.remove(); // Free memory
+
+  return squareImg;
 }
