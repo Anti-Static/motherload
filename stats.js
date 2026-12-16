@@ -13,39 +13,39 @@ let players = new Array();
 let defaultAvatar;
 
 async function setup() {
-let cnv = createCanvas(windowWidth, windowHeight);
+  let cnv = createCanvas(windowWidth, windowHeight);
 
-// Prevent scrolling and dragging when touching the canvas
-cnv.elt.addEventListener('touchstart', (e) => e.preventDefault(), {
-  passive: false
-});
-cnv.elt.addEventListener('touchmove', (e) => e.preventDefault(), {
-  passive: false
-});
+  // Prevent scrolling and dragging when touching the canvas
+  cnv.elt.addEventListener('touchstart', (e) => e.preventDefault(), {
+    passive: false
+  });
+  cnv.elt.addEventListener('touchmove', (e) => e.preventDefault(), {
+    passive: false
+  });
 
-// Calculate responsive scaling to fit 390 x 844 inside windowWidth x windowHeight
-updateScale();
+  // Calculate responsive scaling to fit 390 x 844 inside windowWidth x windowHeight
+  updateScale();
 
-// Load fallback avatar (p5.js v2.4.0 async/await)
-try {
-  defaultAvatar = await loadImage('elements/Avatar2.svg');
-} catch (err) {
-  console.warn('Could not load defaultAvatar:', err);
-}
+  // Load fallback avatar (p5.js v2.4.0 async/await)
+  try {
+    defaultAvatar = await loadImage('elements/Avatar2.svg');
+  } catch (err) {
+    console.warn('Could not load defaultAvatar:', err);
+  }
 
-playerScores.push(30, 10, 120, 80, 40);
-playerColors.push(
-  color(255, 0, 0),
-  color(0, 255, 0),
-  color(0, 0, 255),
-  color(255, 150, 0),
-  color(0, 150, 255)
-);
+  playerScores.push(30, 10, 120, 80, 40);
+  playerColors.push(
+    color(255, 0, 0),
+    color(0, 255, 0),
+    color(0, 0, 255),
+    color(255, 150, 0),
+    color(0, 150, 255)
+  );
 
-setupAdminLogin();
-});
+  setupAdminLogin();
 
-console.log("setup done");
+
+  console.log("setup done");
 }
 
 function setupAdminLogin() {
