@@ -159,8 +159,7 @@ async function fetchPlayersFromFirebase(roomCode) {
     // Build the exact REST URL using your config's databaseURL
     const dbUrl = firebase.app().options.databaseURL.replace(/\/$/, "");
 
-    const url = `${dbUrl}/.json?auth=${token}&shallow=true`;
-    //const url = `${dbUrl}/rooms/${roomCode}/players.json?auth=${token}`;
+    const url = `${dbUrl}/rooms/${roomCode}/players.json?auth=${token}`;
 
     console.log("2. Requesting via HTTPS REST...");
     const response = await fetch(url);
