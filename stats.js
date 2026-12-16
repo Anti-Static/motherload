@@ -12,6 +12,8 @@ let playerColors = new Array();
 let players = new Array();
 let defaultAvatar;
 
+let refreshTimer = null;
+
 async function setup() {
   let cnv = createCanvas(windowWidth, windowHeight);
 
@@ -74,11 +76,12 @@ function setupAdminLogin() {
   // 2. Listen for auth state (auto-hides overlay if you are already signed in on refresh)
   firebase.auth().onAuthStateChanged((user) => {
     if (user && !user.isAnonymous) {
-      console.log("Admin authenticated:", user.email);
       overlay.style.display = 'none';
-      fetchPlayersFromFirebase('0510');
-    } else {
-      overlay.style.display = 'flex';
+      fetchPlayersFromFirebase();
+      // Auto-refresh player scores every 5 seconds
+      if (!refreshTimer) {
+        refreshTimer = setInterval(fetchPlayersFromFirebase, 5000);
+      }
     }
   });
 }
@@ -98,30 +101,48 @@ function updateScale() {
 function draw() {
   background(20, 20, 26);
 
-  // Apply responsive scaling so all coordinates use 390 x 844
   push();
   translate(offsetX, offsetY);
   scale(scaleFactor);
 
-  // Center the 360px playWindowWidth inside the 390px virtual width
+  // Wait gracefully until Firebase returns players
+  if (players.length === 0) {
+    fill(180);
+    textAlign(CENTER, CENTER);
+    textSize(16);
+    text("Waiting for players...", VIRTUAL_W / 2, VIRTUAL_H / 2);
+    pop();
+    return;
+  }
+
   let startX = (VIRTUAL_W - playWindowWidth) / 2;
-  let count = playerScores.length;
+  let count = players.length;
   let w = playWindowWidth / count;
 
-  for (let [index, s] of playerScores.entries()) {
+  // Dynamic height scaling: keeps the highest bar within 560px tall (y = 140 to 700)
+  let maxBarHeight = 560;
+  let highestScore = max(100, ...players.map((p) => p.score));
+  let pxPerPoint = maxBarHeight / highestScore;
+
+  for (let [index, player] of players.entries()) {
     let barX = startX + w * index;
     let centerX = barX + w / 2;
+    let barColor = playerColors.at(index % playerColors.length);
+    let barHeight = player.score * pxPerPoint;
 
-    // 1. Draw the score bar
-    fill(playerColors.at(index));
+    // 1. Draw the live score bar
+    fill(barColor);
     noStroke();
-    rectBottomLeft(barX, 700, w, 5 * s);
+    rectBottomLeft(barX + 4, 700, w - 8, barHeight); // Slight gap between bars
 
-    // 2. Get the matching player data (with safe fallbacks)
-    let player = players.at(index);
-    let avatarToDraw = (player && player.img) ? player.img : defaultAvatar;
-    let displayName = (player && player.username) ? player.username : `Player ${index + 1}`;
+    // 2. Draw numeric score label right above each bar
+    fill(255);
+    textAlign(CENTER, BOTTOM);
+    textSize(14);
+    text(player.score, centerX, 700 - barHeight - 6);
 
+    // 3. Draw circular avatar below the bar
+    let avatarToDraw = player.img || defaultAvatar;
     let avatarSize = 50;
     let avatarY = 735;
 
@@ -130,9 +151,8 @@ function draw() {
       image(avatarToDraw, centerX, avatarY, avatarSize, avatarSize);
     }
 
-    // Crisp colored ring border around the avatar
     noFill();
-    stroke(playerColors.at(index));
+    stroke(barColor);
     strokeWeight(2.5);
     circle(centerX, avatarY, avatarSize);
     noStroke();
@@ -141,11 +161,12 @@ function draw() {
     fill(255);
     textAlign(CENTER, TOP);
     textSize(12);
-    text(displayName, barX + 2, 768, w - 4);
+    text(player.username, barX + 2, 768, w - 4);
   }
 
   pop();
 }
+
 
 function rectBottomLeft(x, y, w, h) {
   rectMode(CORNER);
@@ -155,24 +176,14 @@ function rectBottomLeft(x, y, w, h) {
 async function fetchPlayersFromFirebase() {
   try {
     const user = firebase.auth().currentUser;
-    console.log("1. Current user:", user ? {
-      uid: user.uid,
-      email: user.email,
-      isAnon: user.isAnonymous
-    } : "NONE");
     if (!user) return;
 
-    // Force a fresh ID token (true) so stale tokens don't cause Permission denied
     const token = await user.getIdToken(true);
     const dbUrl = firebase.app().options.databaseURL.replace(/\/+$/, "");
     const url = `${dbUrl}/hunt/players.json?auth=${token}`;
 
-    console.log("2. Requesting URL:", `${dbUrl}/hunt/players.json?auth=TOKEN_PRESENT_${!!token}`);
-
     const response = await fetch(url);
     const data = await response.json();
-
-    console.log("3. Raw Firebase data:", data);
 
     if (!data || data.error) {
       console.error("Database returned error or empty data:", data);
@@ -182,14 +193,15 @@ async function fetchPlayersFromFirebase() {
     const entries = Object.entries(data);
     players = await Promise.all(
       entries.map(async ([uid, playerData], index) => {
-        let img = null;
+        // Reuse existing circular avatar if we already loaded this player's image
+        let existingPlayer = players.find((p) => p.uid === uid);
+        let img = existingPlayer?.img || null;
         const avatarSource = playerData.avatar || playerData.photoURL || playerData.selfie;
 
-        if (avatarSource) {
+        if (avatarSource && !img) {
           try {
             let rawImg = await loadImage(avatarSource);
             img = makeCircularAvatar(rawImg);
-            console.log(`4. Loaded circular avatar for ${playerData.username || playerData.name}`);
           } catch (err) {
             console.error("Avatar failed to load:", err);
           }
@@ -198,18 +210,15 @@ async function fetchPlayersFromFirebase() {
         return {
           uid: uid,
           username: playerData.username || playerData.name || `Player ${index + 1}`,
-          score: playerData.score || 0,
+          score: Number(playerData.score) || 0,
           img: img
         };
       })
     );
-
-    console.log("5. All players ready!", players);
   } catch (err) {
     console.error("Fetch failed:", err);
   }
 }
-
 
 function makeCircularAvatar(sourceImg) {
   // Use the smaller dimension so rectangular selfies crop cleanly to a square first
