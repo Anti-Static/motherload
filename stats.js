@@ -114,23 +114,31 @@ function rectBottomLeft(x, y, w, h) {
   rect(x, y - h, w, h);
 }
 
-function fetchPlayersFromFirebase(roomCode) {
-  // 1. Check if Realtime Database can actually reach Google's servers
-  firebase.database().ref(".info/connected").on("value", (snap) => {
-    console.log("Database connected?", snap.val());
-  });
+async function fetchPlayersFromFirebase(roomCode) {
+  console.log("1. Fetching players for room:", roomCode);
 
-  console.log("1. Querying path:", `rooms/${roomCode}/players`);
-  const playersRef = firebase.database().ref(`rooms/${roomCode}/players`);
+  try {
+    const user = firebase.auth().currentUser;
+    if (!user) {
+      console.warn("No authenticated user found yet.");
+      return;
+    }
 
-  // 2. Use .get() instead of .on('value') so it doesn't hang if WebSockets are blocked
-  playersRef.get().then(async (snapshot) => {
-    console.log("2. Snapshot exists?", snapshot.exists());
-    const data = snapshot.val();
+    // Get the user's live Firebase Auth ID token
+    const token = await user.getIdToken();
+
+    // Build the exact REST URL using your config's databaseURL
+    const dbUrl = firebase.app().options.databaseURL.replace(/\/$/, "");
+    const url = `${dbUrl}/rooms/${roomCode}/players.json?auth=${token}`;
+
+    console.log("2. Requesting via HTTPS REST...");
+    const response = await fetch(url);
+    const data = await response.json();
+
     console.log("3. Raw Firebase data:", data);
 
-    if (!data) {
-      console.warn("No data found at this path!");
+    if (!data || data.error) {
+      console.error("Database returned error or empty data:", data);
       return;
     }
 
@@ -143,8 +151,9 @@ function fetchPlayersFromFirebase(roomCode) {
         if (avatarSource) {
           try {
             img = await loadImage(avatarSource);
+            console.log(`4. Loaded avatar for ${playerData.username}`);
           } catch (err) {
-            console.error("Image failed to load:", err);
+            console.error(`Avatar failed to load for ${playerData.username}:`, err);
           }
         }
 
@@ -156,8 +165,8 @@ function fetchPlayersFromFirebase(roomCode) {
       })
     );
 
-    console.log("4. Players loaded:", players);
-  }).catch((error) => {
-    console.error("Firebase .get() error:", error);
-  });
+    console.log("5. All players ready!", players);
+  } catch (err) {
+    console.error("Fetch failed:", err);
+  }
 }
