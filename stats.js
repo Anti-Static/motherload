@@ -7,9 +7,9 @@ let playWindowWidth = 360;
 let playWindowHeight = 660;
 let playWindowPadding = 10;
 
-let playerScores = [];
-let playerColors = [];
-let players = [];
+let playerScores = new Array();
+let playerColors = new Array();
+let players = new Array();
 let defaultAvatar;
 
 async function setup() {
@@ -29,14 +29,14 @@ async function setup() {
     console.warn('Could not load defaultAvatar:', err);
   }
 
-  playerScores = new Array(30, 10, 120, 80, 40);
-  playerColors = [
+  playerScores.push(30, 10, 120, 80, 40);
+  playerColors.push(
     color(255, 0, 0),
     color(0, 255, 0),
     color(0, 0, 255),
     color(255, 150, 0),
     color(0, 150, 255)
-  ];
+  );
 
   fetchPlayersFromFirebase('0510');
   console.log("setup done");
@@ -71,12 +71,12 @@ function draw() {
     let centerX = barX + w / 2;
 
     // 1. Draw the score bar
-    fill(playerColors[index]);
+    fill(playerColors.at(index));
     noStroke();
     rectBottomLeft(barX, 700, w, 5 * s);
 
     // 2. Get the matching player data (with safe fallbacks)
-    let player = players[index];
+    let player = players.at(index);
     let avatarToDraw = (player && player.img) ? player.img : defaultAvatar;
     let displayName = (player && player.username) ? player.username : `Player ${index + 1}`;
 
@@ -116,7 +116,8 @@ function fetchPlayersFromFirebase(roomCode) {
     players = await Promise.all(
       entries.map(async (playerData, index) => {
         // Preserve already-loaded image if Firebase updates mid-game
-        let img = players[index]?.img || null;
+        let existingPlayer = players.at(index);
+        let img = existingPlayer?.img || null;
         const avatarSource = playerData.avatar || playerData.photoURL;
 
         if (avatarSource && !img) {
