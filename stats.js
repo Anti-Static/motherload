@@ -13,51 +13,75 @@ let players = new Array();
 let defaultAvatar;
 
 async function setup() {
-  let cnv = createCanvas(windowWidth, windowHeight);
+let cnv = createCanvas(windowWidth, windowHeight);
 
-  // Prevent scrolling and dragging when touching the canvas
-  cnv.elt.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-  cnv.elt.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-
-  // Calculate responsive scaling to fit 390 x 844 inside windowWidth x windowHeight
-  updateScale();
-
-  // Load fallback avatar (p5.js v2.4.0 async/await)
-  try {
-    defaultAvatar = await loadImage('elements/Avatar2.svg');
-  } catch (err) {
-    console.warn('Could not load defaultAvatar:', err);
-  }
-
-  playerScores.push(30, 10, 120, 80, 40);
-  playerColors.push(
-    color(255, 0, 0),
-    color(0, 255, 0),
-    color(0, 0, 255),
-    color(255, 150, 0),
-    color(0, 150, 255)
-  );
-
-  // Replace fetchPlayersFromFirebase('0510'); in setup() with this:
-  firebase.auth().onAuthStateChanged((user) => {
-  if (user && !user.isAnonymous) {
-    console.log("Admin signed in:", user.email, user.uid);
-    fetchPlayersFromFirebase('0510');
-  } else {
-    // Prompt for admin password (or wire to an HTML login form)
-    const adminEmail = "your-email@example.com";
-    const adminPassword = prompt("Enter Admin Password:");
-
-    if (adminPassword) {
-      firebase.auth().signInWithEmailAndPassword(adminEmail, adminPassword)
-        .then(() => console.log("Admin login successful!"))
-        .catch((err) => console.error("Admin login failed:", err));
-    }
-  }
+// Prevent scrolling and dragging when touching the canvas
+cnv.elt.addEventListener('touchstart', (e) => e.preventDefault(), {
+  passive: false
+});
+cnv.elt.addEventListener('touchmove', (e) => e.preventDefault(), {
+  passive: false
 });
 
-  console.log("setup done");
+// Calculate responsive scaling to fit 390 x 844 inside windowWidth x windowHeight
+updateScale();
+
+// Load fallback avatar (p5.js v2.4.0 async/await)
+try {
+  defaultAvatar = await loadImage('elements/Avatar2.svg');
+} catch (err) {
+  console.warn('Could not load defaultAvatar:', err);
 }
+
+playerScores.push(30, 10, 120, 80, 40);
+playerColors.push(
+  color(255, 0, 0),
+  color(0, 255, 0),
+  color(0, 0, 255),
+  color(255, 150, 0),
+  color(0, 150, 255)
+);
+
+setupAdminLogin();
+});
+
+console.log("setup done");
+}
+
+function setupAdminLogin() {
+  const overlay = document.getElementById('admin-login-overlay');
+  const form = document.getElementById('admin-login-form');
+  const errorMsg = document.getElementById('admin-login-error');
+
+  // 1. Handle form submission
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMsg.style.display = 'none';
+
+    const email = document.getElementById('admin-email').value.trim();
+    const password = document.getElementById('admin-password').value;
+
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, password);
+      // onAuthStateChanged below will automatically hide the overlay and load data
+    } catch (err) {
+      errorMsg.textContent = err.message;
+      errorMsg.style.display = 'block';
+    }
+  });
+
+  // 2. Listen for auth state (auto-hides overlay if you are already signed in on refresh)
+  firebase.auth().onAuthStateChanged((user) => {
+    if (user && !user.isAnonymous) {
+      console.log("Admin authenticated:", user.email);
+      overlay.style.display = 'none';
+      fetchPlayersFromFirebase('0510');
+    } else {
+      overlay.style.display = 'flex';
+    }
+  });
+}
+
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
@@ -146,7 +170,7 @@ async function fetchPlayersFromFirebase(roomCode) {
       console.error("Database returned error or empty data:", data);
       return;
     }
-//K!netic45%
+    //K!netic45%
     const entries = Object.values(data);
     players = await Promise.all(
       entries.map(async (playerData, index) => {
