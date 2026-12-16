@@ -67,6 +67,7 @@ function draw() {
 
     // 2. Get the matching player data (with safe fallbacks)
     let player = players[index];
+    console.log(player);
     let avatarToDraw = (player && player.img) ? player.img : defaultAvatar;
     let displayName = (player && player.username) ? player.username : `Player ${index + 1}`;
 
