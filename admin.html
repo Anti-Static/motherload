@@ -128,7 +128,7 @@
     // 5. Hide registration screen automatically when the game starts
     firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
       if (snapshot.val() === "playing") {
-        document.getElementById("registration-screen").style.display = "none";
+        //document.getElementById("registration-screen").style.display = "none";
         // Show your main game container or start your first p5.js sketch here!
       }
     });
