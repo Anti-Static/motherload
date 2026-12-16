@@ -170,7 +170,7 @@ async function fetchPlayersFromFirebase(roomCode) {
       console.error("Database returned error or empty data:", data);
       return;
     }
-    //K!netic45%
+
     const entries = Object.values(data);
     players = await Promise.all(
       entries.map(async (playerData, index) => {
