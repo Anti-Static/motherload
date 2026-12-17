@@ -8,6 +8,7 @@ body {
   font-family: Sans-Serif;
   background-image: linear-gradient(rgba(80, 40, 0, .7) .1em, transparent .1em), linear-gradient(90deg, rgba(80, 40, 0, .7) .1em, transparent .1em);
   background-size: 20px 20px;
+  color: white;
 }
 
 /* Add this class via JS when your p5.js game starts to lock scrolling during gameplay */
@@ -15,6 +16,14 @@ body.game-active {
   position: fixed;
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+:root {
+  --player1color: #aa6600;
+  --player2color: #161920;
+  --player3color: #4512ff;
+  --player4color: #690fba;
+  --player5color: #fba601;
 }
 
 .video-banner {
@@ -69,6 +78,67 @@ input {
   margin:20px;
   box-sizing: border-box;
 }
+#adminWindow{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding:10px;
+  border: #ff6600 1px solid;
+}
+#adminTopBar{
+  flex: 1;
+  height: 200px;
+}
+
+.app-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+}
+.top-header {
+  display: flex;
+  height: 100px;
+  flex-shrink: 0;
+  color: #ffffff;
+  margin-bottom:20px;
+}
+.adminLogo{
+  width: 360px;
+  flex-shrink: 0;
+}
+.adminStats{
+  flex: 1;
+  padding: 20px;
+  margin-left:40px;
+}
+.container {
+  display: flex;
+  width: 100%;
+}
+
+.player1color{
+
+}
+
+.sidebar {
+  width: 360px;
+  flex-shrink: 0;
+  background-color: #322;
+  padding:10px;
+  border-radius: 30px;
+}
+
+.mainAdmin {
+  flex: 1;
+  background-color: #222;
+  padding:20px;
+  margin-left: 20px;
+  opacity: .9;
+  color:#fff;
+  border-radius: 30px;
+}
+
 #phoneWindow{
   width:360px;
 }
@@ -83,7 +153,7 @@ input {
   background-color: #333;
   padding: 10px 10px 1px 10px;
   margin: 0px;
-  border-radius: 16px 16px 50px 50px;
+  border-radius: 16px 16px 30px 30px;
 }
 
 #lobby-list ul {
@@ -100,6 +170,17 @@ input {
 
 #lobby-list li:nth-child(even) {
   background-image: linear-gradient(to right, #222, #212121);
+}
+
+#lobby-list li img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 5px;
+  box-sizing: border-box;
+  opacity: .5;
+  background-color: transparent; /* Invisible until a player joins */
 }
 
 .playerName {
