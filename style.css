@@ -19,11 +19,11 @@ body.game-active {
 }
 
 :root {
-  --player1color: #aa6600;
-  --player2color: #161920;
-  --player3color: #4512ff;
-  --player4color: #690fba;
-  --player5color: #fba601;
+  --player1color: #ee1c4e;
+  --player2color: #4995d1;
+  --player3color: #71bf4e;
+  --player4color: #a8509f;
+  --player5color: #4852a3;
 }
 
 .video-banner {
