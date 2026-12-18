@@ -87,6 +87,8 @@
       statusText = document.getElementById("status")?.innerText || "1";
     });
 
+    const startChime = new Audio("elements/Chime1.mp3");
+
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
     // 1. Sign in anonymously on page load
@@ -225,6 +227,7 @@
       try {
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
         if (snapshot.val() === "playing") {
+          playStartChime();
           clearInterval(statusInterval);
           statusEl.innerText = "playing";
           window.location.replace("Combination/index.html");
@@ -243,6 +246,11 @@
       .catch((error) => {
         console.error("Player auth failed:", error);
       });
+
+      function playStartChime() {
+        startChime.currentTime = 0;
+        startChime.play().catch((err) => console.warn("Audio blocked:", err));
+      }
   </script>
 
 </body>
