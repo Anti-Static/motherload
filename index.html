@@ -209,7 +209,12 @@
     }
 
     async function checkFirebaseStatus() {
-      // 5. Hide registration screen automatically when the game starts
+      const statusText = document.getElementById("status").innerText;
+      if(statusText=="wiating"){
+        statusText="waiting...";
+      }else {
+        statusText="waiting";
+      }
       firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
         if (snapshot.val() === "playing") {
           //document.getElementById("registration-screen").style.display = "none";
