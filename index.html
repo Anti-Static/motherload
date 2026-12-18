@@ -83,9 +83,15 @@
     </div>
   </div>
   <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      statusText = document.getElementById("status")?.innerText || "1";
+    // Unlocks audio on the player's first tap anywhere on the screen
+    document.addEventListener("touchstart", () => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume();
+    }, {
+      once: true
     });
+
 
     const startChime = new Audio("elements/Chime1.mp3");
 
@@ -205,6 +211,7 @@
         joinedAt: firebase.database.ServerValue.TIMESTAMP,
         ready: true
       }).then(() => {
+        playStartChime();
         localStorage.setItem("scavPlayerName", name);
         document.getElementById("register-btn").disabled = true;
         document.getElementById("register-btn").innerText = "Waiting for team...";
@@ -220,16 +227,12 @@
     let statusInterval;
 
     async function checkFirebaseStatus() {
-      const statusEl = document.getElementById("status");
-      const currentCount = Number(statusEl.innerText) || 0;
-      statusEl.innerText = currentCount + 1;
-
       try {
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
+        document.getElementById("status").innerText = snapshot.val();
         if (snapshot.val() === "playing") {
           playStartChime();
           clearInterval(statusInterval);
-          statusEl.innerText = "playing";
           window.location.replace("Combination/index.html");
         }
       } catch (error) {
@@ -247,10 +250,10 @@
         console.error("Player auth failed:", error);
       });
 
-      function playStartChime() {
-        startChime.currentTime = 0;
-        startChime.play().catch((err) => console.warn("Audio blocked:", err));
-      }
+    function playStartChime() {
+      startChime.currentTime = 0;
+      startChime.play().catch((err) => console.warn("Audio blocked:", err));
+    }
   </script>
 
 </body>
