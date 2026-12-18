@@ -230,9 +230,10 @@
         });
     }
 
-    function checkFirebaseStatus() {
+
+    async function checkFirebaseStatus() {
       try {
-        const snapshot = await firebase.database().ref("hunt/gameState/status").on("value");
+        const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
         document.getElementById("status").innerText = snapshot.val();
         if (snapshot.val() === "playing") {
           //playStartChime();
