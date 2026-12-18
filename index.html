@@ -83,7 +83,6 @@
     </div>
   </div>
   <script>
-
     window.addEventListener("DOMContentLoaded", () => {
       statusText = document.getElementById("status")?.innerText || "1";
     });
@@ -214,19 +213,28 @@
     }
 
     async function checkFirebaseStatus() {
-      const statusText = document.getElementById("status").innerText;
+      const statusEl = document.getElementById("status");
 
-      document.getElementById("status").innerText = Number(statusText)++;
-      firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
-        if (snapshot.val() === "playing") {
-          //document.getElementById("registration-screen").style.display = "none";
-          window.location.replace("Combination/index.html");
-          document.getElementById("status").innerText = "playing";
+      // 1. Safely increment the counter (defaults to 0 if text isn't a number yet)
+      const currentCount = Number(statusEl.innerText) || 0;
+      statusEl.innerText = currentCount + 1;
+
+      try {
+        // 2. Use .once("value") instead of .on("value") inside an interval
+        const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
+        const status = snapshot.val();
+
+        if (status === "playing") {
+          clearInterval(statusInterval); // Stop the loop
+          statusEl.innerText = "playing";
+          window.location.replace("Combination/index.html"); // Navigate last
         }
-      });
+      } catch (error) {
+        console.error("Firebase read failed:", error);
+      }
     }
+
     checkFirebaseStatus();
-    // 2. Repeat every 5,000 milliseconds (5 seconds)
     const statusInterval = setInterval(checkFirebaseStatus, 5000);
   </script>
 
