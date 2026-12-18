@@ -215,6 +215,7 @@
       }else {
         statusText="waiting";
       }
+      document.getElementById("status").innerText = statusText;
       firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
         if (snapshot.val() === "playing") {
           //document.getElementById("registration-screen").style.display = "none";
