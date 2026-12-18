@@ -150,7 +150,7 @@
           img.style.backgroundColor = `var(--player${index + 1}color)`;
           img.src = player.avatar || "elements/Avatar2.svg";
           span.innerText = `${player.name}`;
-          span.style.color = "white";
+          span.style.color = `var(--player${index + 1}color)`;
         } else {
           // Slot is open: ensure default placeholder is shown
           img.src = "elements/Avatar2.svg";
