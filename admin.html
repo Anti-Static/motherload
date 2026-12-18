@@ -18,15 +18,15 @@
 <body>
 
   <div id="admin-login-overlay" style="
-    position: fixed;
-    inset: 0;
-    background: rgba(20, 20, 26, 0.95);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    font-family: sans-serif;
-  ">
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 26, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      font-family: sans-serif;
+      ">
     <form id="admin-login-form" style="
       background: #23232e;
       padding: 24px;
@@ -37,7 +37,7 @@
       gap: 12px;
       color: white;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    ">
+      ">
       <h2 style="margin: 0 0 4px 0; font-size: 18px; text-align: center;">Admin Login</h2>
 
       <input type="email" id="admin-email" placeholder="Admin Email" required style="
@@ -47,7 +47,7 @@
         background: #14141a;
         color: white;
         font-size: 14px;
-      " />
+        "/>
 
       <input type="password" id="admin-password" placeholder="Password" required style="
         padding: 10px;
@@ -56,7 +56,7 @@
         background: #14141a;
         color: white;
         font-size: 14px;
-      " />
+        "/>
 
       <button type="button" onclick="loginAdmin()" id="admin-login-btn" style="
         padding: 10px;
@@ -158,6 +158,7 @@
           // Matches id="admin-login-overlay"
           document.getElementById("admin-login-overlay").style.display = "none";
           document.getElementById("error-msg").innerText = "Signed in as Admin";
+          checkFirebaseStatus();
         })
         .catch((error) => {
           // Show error inside the overlay so you can see it before logging in
@@ -219,6 +220,21 @@
           console.error("Start game failed:", error);
           document.getElementById("error-msg").innerText = "Start failed: " + error.message;
         });
+    }
+
+
+    async function checkFirebaseStatus() {
+      try {
+        const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
+        document.getElementById("status").innerText = snapshot.val();
+        if (snapshot.val() === "playing") {
+          playStartChime();
+          clearInterval(statusInterval);
+          window.location.replace("Combination/index.html");
+        }
+      } catch (error) {
+        console.error("Status check failed:", error);
+      }
     }
   </script>
 
