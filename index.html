@@ -212,30 +212,37 @@
       });
     }
 
+
+
+
+    let statusInterval;
+
     async function checkFirebaseStatus() {
       const statusEl = document.getElementById("status");
-
-      // 1. Safely increment the counter (defaults to 0 if text isn't a number yet)
       const currentCount = Number(statusEl.innerText) || 0;
       statusEl.innerText = currentCount + 1;
 
       try {
-        // 2. Use .once("value") instead of .on("value") inside an interval
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
-        const status = snapshot.val();
-
-        if (status === "playing") {
-          clearInterval(statusInterval); // Stop the loop
+        if (snapshot.val() === "playing") {
+          clearInterval(statusInterval);
           statusEl.innerText = "playing";
-          window.location.replace("Combination/index.html"); // Navigate last
+          window.location.replace("Combination/index.html");
         }
       } catch (error) {
-        console.error("Firebase read failed:", error);
+        console.error("Status check failed:", error);
       }
     }
 
-    checkFirebaseStatus();
-    const statusInterval = setInterval(checkFirebaseStatus, 5000);
+    // Wait for anonymous auth before starting the 5-second loop
+    firebase.auth().signInAnonymously()
+      .then(() => {
+        checkFirebaseStatus();
+        statusInterval = setInterval(checkFirebaseStatus, 5000);
+      })
+      .catch((error) => {
+        console.error("Player auth failed:", error);
+      });
   </script>
 
 </body>
