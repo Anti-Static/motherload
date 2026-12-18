@@ -208,13 +208,18 @@
       });
     }
 
-    // 5. Hide registration screen automatically when the game starts
-    firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
-      if (snapshot.val() === "playing") {
-        document.getElementById("registration-screen").style.display = "none";
-        window.location.replace("Combination/index.html");
-      }
-    });
+    async function checkFirebaseStatus() {
+      // 5. Hide registration screen automatically when the game starts
+      firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
+        if (snapshot.val() === "playing") {
+          document.getElementById("registration-screen").style.display = "none";
+          window.location.replace("Combination/index.html");
+        }
+      });
+    }
+    checkFirebaseStatus();
+    // 2. Repeat every 5,000 milliseconds (5 seconds)
+    const statusInterval = setInterval(checkFirebaseStatus, 5000);
   </script>
 
 </body>
