@@ -94,7 +94,7 @@
           </div>
         </div>
         <div class="adminStats">
-          Current Time:<BR>
+          Status: <span id="status">waiting</span><br>
           Game Time:<br>
           <button id="start-game-btn" class="button-29" onclick="startGame()">BEGIN</button>
           <p id="error-msg" style="color: red;"></p>
@@ -201,6 +201,7 @@
     // 5. Hide registration screen automatically when the game starts
     firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
       if (snapshot.val() === "playing") {
+        document.getElementById("status").innerText = "playing";
         //document.getElementById("registration-screen").style.display = "none";
         // Show your main game container or start your first p5.js sketch here!
       }
