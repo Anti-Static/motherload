@@ -16,6 +16,7 @@
 </head>
 
 <body>
+
   <div id="bodyCenter">
     <div id="phoneWindow">
       <div id="registration-screen">
@@ -26,7 +27,7 @@
         </div>
 
         <span id="status">waiting</span>
-        <button id="join-btn" class="button-29" onclick="joinPlayer()">JOIN</button>
+        <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
         <div id="interface" style="display:none">
           <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
           <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
@@ -51,27 +52,36 @@
           <h3>Team Lobby</h3>
           <h2>(<span id="player-count">0</span>/5 Ready)</h2>
           <ul style="list-style:none; padding:0;">
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <li>
               <img src="elements/Avatar2.svg" />
               <span class="playerName">Player 1</span>
             </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <li>
               <img src="elements/Avatar2.svg" />
               <span class="playerName">Player 2</span>
             </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <li>
               <img src="elements/Avatar2.svg" />
               <span class="playerName">Player 3</span>
             </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <li>
               <img src="elements/Avatar2.svg" />
               <span class="playerName">Player 4</span>
             </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <li>
               <img src="elements/Avatar2.svg" />
               <span class="playerName">Player 5</span>
             </li>
           </ul>
+        </div>
+
+        <div id="messageWindowBase"  style="display:none">
+          <div id="messageWindow">
+            <h1 class="raised-bevel-text">Message goes here.</h1>
+            Lorem ipsum dolor set amit.
+            <p>
+            <button id="dismissBtn" class="button-29" onclick="dismissMessage()">OK</button>
+          </div>
         </div>
 
       </div>
@@ -228,14 +238,14 @@
         if (snapshot.val() === "playing") {
           playStartChime();
           clearInterval(statusInterval);
-          window.location.replace("Combination/index.html");
+          //window.location.replace("Combination/index.html");
+          document.getElementById("lobby-list").style.display = "none";
         }
       } catch (error) {
         console.error("Status check failed:", error);
       }
     }
 
-    // Wait for anonymous auth before starting the 5-second loop
     firebase.auth().signInAnonymously()
       .then(() => {
         checkFirebaseStatus();
@@ -244,10 +254,7 @@
       .catch((error) => {
         console.error("Player auth failed:", error);
       });
-
-
   </script>
-
 </body>
 
 </html>
