@@ -25,7 +25,7 @@
           </video>
         </div>
 
-
+        <span id="status">waiting</span>
         <button id="join-btn" class="button-29" onclick="joinPlayer()">JOIN</button>
         <div id="interface" style="display:none">
           <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
@@ -212,8 +212,9 @@
       // 5. Hide registration screen automatically when the game starts
       firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
         if (snapshot.val() === "playing") {
-          document.getElementById("registration-screen").style.display = "none";
+          //document.getElementById("registration-screen").style.display = "none";
           window.location.replace("Combination/index.html");
+          document.getElementById("status").innerText = "playing";
         }
       });
     }
