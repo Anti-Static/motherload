@@ -10,14 +10,14 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
-  <!-- Full QR Code Scanner CDN link -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+  <!-- Full QR Code Scanner CDN link
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>-->
   <script src="scripts/firebase-init.js"></script>
 </head>
 
 <body>
 
-    <div id="admin-login-overlay" style="
+  <div id="admin-login-overlay" style="
     position: fixed;
     inset: 0;
     background: rgba(20, 20, 26, 0.95);
@@ -27,7 +27,7 @@
     z-index: 1000;
     font-family: sans-serif;
   ">
-      <form id="admin-login-form" style="
+    <form id="admin-login-form" style="
       background: #23232e;
       padding: 24px;
       border-radius: 12px;
@@ -38,9 +38,9 @@
       color: white;
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     ">
-        <h2 style="margin: 0 0 4px 0; font-size: 18px; text-align: center;">Admin Login</h2>
+      <h2 style="margin: 0 0 4px 0; font-size: 18px; text-align: center;">Admin Login</h2>
 
-        <input type="email" id="admin-email" placeholder="Admin Email" required style="
+      <input type="email" id="admin-email" placeholder="Admin Email" required style="
         padding: 10px;
         border-radius: 6px;
         border: 1px solid #444;
@@ -49,7 +49,7 @@
         font-size: 16px;
       " />
 
-        <input type="password" id="admin-password" placeholder="Password" required style="
+      <input type="password" id="admin-password" placeholder="Password" required style="
         padding: 10px;
         border-radius: 6px;
         border: 1px solid #444;
@@ -58,26 +58,27 @@
         font-size: 16px;
       " />
 
-        <button type="submit" onclick="loginAdmin()" id="admin-login-btn" style="
-        padding: 10px;
-        border-radius: 6px;
-        border: none;
-        background: #ff6600;
-        color: white;
-        font-weight: bold;
-        font-size: 16px;
-        cursor: pointer;
-      ">Sign In</button>
+      <button type="button" onclick="loginAdmin()" id="admin-login-btn" style="
+padding: 10px;
+border-radius: 6px;
+border: none;
+background: #ff6600;
+color: white;
+font-weight: bold;
+font-size: 16px;
+cursor: pointer;
+">Sign In</button>
 
-        <p id="admin-login-error" style="
+
+      <p id="admin-login-error" style="
         color: #ff5555;
         font-size: 13px;
         margin: 0;
         text-align: center;
         display: none;
       "></p>
-      </form>
-    </div>
+    </form>
+  </div>
 
 
 
@@ -150,49 +151,56 @@
     function loginAdmin() {
       const email = document.getElementById("admin-email").value;
       const password = document.getElementById("admin-password").value;
+      const loginErrorEl = document.getElementById("admin-login-error");
 
       firebase.auth().signInWithEmailAndPassword(email, password)
         .then(() => {
-          document.getElementById("admin-login").style.display = "none";
+          // Matches id="admin-login-overlay"
+          document.getElementById("admin-login-overlay").style.display = "none";
           document.getElementById("error-msg").innerText = "Signed in as Admin";
         })
         .catch((error) => {
-          document.getElementById("error-msg").innerText = "Login failed: " + error.message;
+          // Show error inside the overlay so you can see it before logging in
+          loginErrorEl.innerText = "Login failed: " + error.message;
+          loginErrorEl.style.display = "block";
         });
     }
 
-    // Updated Lobby Listener (renders each player's selfie + username)
-    firebase.database().ref("hunt/players").on("value", (snapshot) => {
-      const players = snapshot.val() || {};
-      const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        firebase.database().ref("hunt/players").on("value", (snapshot) => {
+          const players = snapshot.val() || {};
+          const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
-      document.getElementById("player-count").innerText = playerEntries.length;
+          document.getElementById("player-count").innerText = playerEntries.length;
 
-      const lobbyList = document.getElementById("lobby-list");
-      const listItems = [...lobbyList.querySelectorAll("li")];
+          const lobbyList = document.getElementById("lobby-list");
+          const listItems = [...lobbyList.querySelectorAll("li")];
 
-      listItems.forEach((li, index) => {
-        const img = li.querySelector("img");
-        const span = li.querySelector("span");
-        const player = playerEntries[index];
+          listItems.forEach((li, index) => {
+            const img = li.querySelector("img");
+            const span = li.querySelector("span");
+            const player = playerEntries[index];
 
-        if (player) {
-          li.style.opacity = 1;
-          img.style.opacity = "1";
-          img.style.backgroundColor = `var(--player${index + 1}color)`;
-          img.src = player.avatar || "elements/Avatar2.svg";
-          span.innerText = `${player.name}`;
-          span.style.color = `var(--player${index + 1}color)`;
-        } else {
-          img.src = "elements/Avatar2.svg";
-          span.innerText = `Player ${index + 1}`;
-          span.style.color = "#888";
-        }
-      });
+            if (player) {
+              li.style.opacity = 1;
+              img.style.opacity = "1";
+              img.style.backgroundColor = `var(--player${index + 1}color)`;
+              img.src = player.avatar || "elements/Avatar2.svg";
+              span.innerText = `${player.name}`;
+              span.style.color = `var(--player${index + 1}color)`;
+            } else {
+              img.src = "elements/Avatar2.svg";
+              span.innerText = `Player ${index + 1}`;
+              span.style.color = "#888";
+            }
+          });
 
-      // Show start button once 5 players join
-      document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
-    });
+          // Show start button once 5 players join
+          document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+        });
+      }
+    })
 
     // 4. Trigger game start for all 5 devices simultaneously
     function startGame() {
