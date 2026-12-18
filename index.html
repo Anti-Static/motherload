@@ -171,7 +171,6 @@
 
 
     function joinPlayer() {
-      playSound("chime1");
       document.getElementById("join-btn").style.display = "none";
       document.getElementById("interface").style.display = "block";
       document.getElementById("lobby-list").style.display = "none";
@@ -207,7 +206,7 @@
         joinedAt: firebase.database.ServerValue.TIMESTAMP,
         ready: true
       }).then(() => {
-        playStartChime();
+        playSound("chime1");
         localStorage.setItem("scavPlayerName", name);
         document.getElementById("register-btn").disabled = true;
         document.getElementById("register-btn").innerText = "Waiting for team...";
