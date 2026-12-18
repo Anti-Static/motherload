@@ -83,6 +83,11 @@
     </div>
   </div>
   <script>
+
+    window.addEventListener("DOMContentLoaded", () => {
+      statusText = document.getElementById("status")?.innerText || "1";
+    });
+
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
     // 1. Sign in anonymously on page load
@@ -210,12 +215,8 @@
 
     async function checkFirebaseStatus() {
       const statusText = document.getElementById("status").innerText;
-      if(statusText=="wiating"){
-        statusText="waiting...";
-      }else {
-        statusText="waiting";
-      }
-      document.getElementById("status").innerText = statusText;
+
+      document.getElementById("status").innerText = Number(statusText)++;
       firebase.database().ref("hunt/gameState/status").on("value", (snapshot) => {
         if (snapshot.val() === "playing") {
           //document.getElementById("registration-screen").style.display = "none";
