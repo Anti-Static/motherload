@@ -110,23 +110,23 @@
             <h2>(<span id="player-count">0</span>/5 Ready)</h2>
             <ul style="list-style:none; padding:0;">
               <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <img src="elements/Avatar2.svg" />
                 <span class="playerName">Player 1</span>
               </li>
               <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <img src="elements/Avatar2.svg" />
                 <span class="playerName">Player 2</span>
               </li>
               <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <img src="elements/Avatar2.svg" />
                 <span class="playerName">Player 3</span>
               </li>
               <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <img src="elements/Avatar2.svg" />
                 <span class="playerName">Player 4</span>
               </li>
               <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <img src="elements/Avatar2.svg" />
                 <span class="playerName">Player 5</span>
               </li>
             </ul>
@@ -172,9 +172,11 @@
         if (player) {
           // Slot is filled: swap in registered player's selfie and name
           li.style.opacity = 1;
+          img.style.opacity = '1';
+          img.style.backgroundColor = `var(--player${index + 1}color)`;
           img.src = player.avatar || "elements/Avatar2.svg";
           span.innerText = `${player.name}`;
-          span.style.color = "white";
+          span.style.color = `var(--player${index + 1}color)`;
         } else {
           // Slot is open: ensure default placeholder is shown
           img.src = "elements/Avatar2.svg";
