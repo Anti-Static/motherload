@@ -16,50 +16,131 @@
 </head>
 
 <body>
+  <!--
+    <div id="admin-login-overlay" style="
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 26, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    font-family: sans-serif;
+  ">
+      <form id="admin-login-form" style="
+      background: #23232e;
+      padding: 24px;
+      border-radius: 12px;
+      width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: white;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    ">
+        <h2 style="margin: 0 0 4px 0; font-size: 18px; text-align: center;">Admin Login</h2>
+
+        <input type="email" id="admin-email" placeholder="Admin Email" required style="
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #444;
+        background: #14141a;
+        color: white;
+        font-size: 16px;
+      " />
+
+        <input type="password" id="admin-password" placeholder="Password" required style="
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #444;
+        background: #14141a;
+        color: white;
+        font-size: 16px;
+      " />
+
+        <button type="submit" id="admin-login-btn" style="
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        background: #ff6600;
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+      ">Sign In</button>
+
+        <p id="admin-login-error" style="
+        color: #ff5555;
+        font-size: 13px;
+        margin: 0;
+        text-align: center;
+        display: none;
+      "></p>
+      </form>
+    </div>
+-->
+
+
 
   <div id="bodyCenter">
-    <div id="phoneWindow">
-      <div id="registration-screen">
-        <div class="video-banner">
-          <video class="bg-video" autoplay loop muted playsinline>
-            <source src="elements/mllogo.mp4" type="video/mp4">
-          </video>
+    <div class="app-wrapper">
+
+      <div class="top-header">
+        <div class="adminLogo">
+          <div class="video-banner">
+            <video class="bg-video" autoplay loop muted playsinline>
+              <source src="elements/mllogo.mp4" type="video/mp4">-->
+            </video>
+          </div>
         </div>
-
-        <button id="start-game-btn" class="button-29" onclick="startGame()">BEGIN</button>
-
-        <p id="error-msg" style="color: red;"></p>
-
-
-        <div id="lobby-list">
-          <h3>Team Lobby</h3>
-          <h2>(<span id="player-count">0</span>/5 Ready)</h2>
-          <ul style="list-style:none; padding:0;">
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-              <span class="playerName">Player 1</span>
-            </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-              <span class="playerName">Player 2</span>
-            </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-              <span class="playerName">Player 3</span>
-            </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-              <span class="playerName">Player 4</span>
-            </li>
-            <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-              <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
-              <span class="playerName">Player 5</span>
-            </li>
-          </ul>
+        <div class="adminStats">
+          Current Time:<BR>
+          Game Time:<br>
+          <!--<button id="start-game-btn" class="button-29" onclick="startGame()">BEGIN</button>
+          <p id="error-msg" style="color: red;"></p>-->
         </div>
 
 
       </div>
+
+      <div class="container">
+        <div class="sidebar">
+          <div id="lobby-list">
+            <h3>Team Lobby</h3>
+            <h2>(<span id="player-count">0</span>/5 Ready)</h2>
+            <ul style="list-style:none; padding:0;">
+              <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <span class="playerName">Player 1</span>
+              </li>
+              <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <span class="playerName">Player 2</span>
+              </li>
+              <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <span class="playerName">Player 3</span>
+              </li>
+              <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <span class="playerName">Player 4</span>
+              </li>
+              <li style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <img src="elements/Avatar2.svg" style="opacity: 0.5; width:80px; height:80px; border-radius:50%; object-fit:cover;" />
+                <span class="playerName">Player 5</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="mainAdmin">
+          <h3>Contents</h3>
+          <P>
+            Contents go here.
+        </div>
+      </div>
+
+
+
     </div>
   </div>
 
@@ -127,4 +208,5 @@
 
 
 </body>
+
 </html>
