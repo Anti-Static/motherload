@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <title>MOTHERLOAD</title>
   <script src="scripts/p5.min.js"></script>
+  <script src="scripts/soundlib.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
@@ -93,8 +94,6 @@
     });
 
 
-    const startChime = new Audio("elements/Chime1.mp3");
-
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
     // 1. Sign in anonymously on page load
@@ -176,6 +175,7 @@
 
 
     function joinPlayer() {
+      playSound("chime1");
       document.getElementById("join-btn").style.display = "none";
       document.getElementById("interface").style.display = "block";
       document.getElementById("lobby-list").style.display = "none";
@@ -250,10 +250,7 @@
         console.error("Player auth failed:", error);
       });
 
-    function playStartChime() {
-      startChime.currentTime = 0;
-      startChime.play().catch((err) => console.warn("Audio blocked:", err));
-    }
+
   </script>
 
 </body>
