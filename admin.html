@@ -47,7 +47,7 @@
         background: #14141a;
         color: white;
         font-size: 14px;
-        "/>
+        " />
 
       <input type="password" id="admin-password" placeholder="Password" required style="
         padding: 10px;
@@ -56,7 +56,7 @@
         background: #14141a;
         color: white;
         font-size: 14px;
-        "/>
+        " />
 
       <button type="button" onclick="loginAdmin()" id="admin-login-btn" style="
         padding: 10px;
@@ -149,6 +149,15 @@
 
 
   <script>
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user && !user.isAnonymous) {
+        // Already signed in as admin when the page loads
+        document.getElementById("admin-login-overlay").style.display = "none";
+        document.getElementById("error-msg").innerText = "Signed in as Admin";
+        checkFirebaseStatus();
+      }
+    });
+
     function loginAdmin() {
       const email = document.getElementById("admin-email").value;
       const password = document.getElementById("admin-password").value;
@@ -169,46 +178,46 @@
     }
 
     firebase.auth().onAuthStateChanged((user) => {
-  if (user && !user.isAnonymous) {
-    // Already signed in as admin: hide overlay and load dashboard
-    document.getElementById("admin-login-overlay").style.display = "none";
-    document.getElementById("error-msg").innerText = "Signed in as Admin";
+      if (user && !user.isAnonymous) {
+        // Already signed in as admin: hide overlay and load dashboard
+        document.getElementById("admin-login-overlay").style.display = "none";
+        document.getElementById("error-msg").innerText = "Signed in as Admin";
 
-    firebase.database().ref("hunt/players").on("value", (snapshot) => {
-      const players = snapshot.val() || {};
-      const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        firebase.database().ref("hunt/players").on("value", (snapshot) => {
+          const players = snapshot.val() || {};
+          const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
-      document.getElementById("player-count").innerText = playerEntries.length;
+          document.getElementById("player-count").innerText = playerEntries.length;
 
-      const lobbyList = document.getElementById("lobby-list");
-      const listItems = [...lobbyList.querySelectorAll("li")];
+          const lobbyList = document.getElementById("lobby-list");
+          const listItems = [...lobbyList.querySelectorAll("li")];
 
-      listItems.forEach((li, index) => {
-        const img = li.querySelector("img");
-        const span = li.querySelector("span");
-        const player = playerEntries[index];
+          listItems.forEach((li, index) => {
+            const img = li.querySelector("img");
+            const span = li.querySelector("span");
+            const player = playerEntries[index];
 
-        if (player) {
-          li.style.opacity = 1;
-          img.style.opacity = "1";
-          img.style.backgroundColor = `var(--player${index + 1}color)`;
-          img.src = player.avatar || "elements/Avatar2.svg";
-          span.innerText = `${player.name}`;
-          span.style.color = `var(--player${index + 1}color)`;
-        } else {
-          img.src = "elements/Avatar2.svg";
-          span.innerText = `Player ${index + 1}`;
-          span.style.color = "#888";
-        }
-      });
+            if (player) {
+              li.style.opacity = 1;
+              img.style.opacity = "1";
+              img.style.backgroundColor = `var(--player${index + 1}color)`;
+              img.src = player.avatar || "elements/Avatar2.svg";
+              span.innerText = `${player.name}`;
+              span.style.color = `var(--player${index + 1}color)`;
+            } else {
+              img.src = "elements/Avatar2.svg";
+              span.innerText = `Player ${index + 1}`;
+              span.style.color = "#888";
+            }
+          });
 
-      document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+          document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+        });
+      } else {
+        // Not signed in (or only signed in anonymously): ensure login overlay is visible
+        document.getElementById("admin-login-overlay").style.display = "flex";
+      }
     });
-  } else {
-    // Not signed in (or only signed in anonymously): ensure login overlay is visible
-    document.getElementById("admin-login-overlay").style.display = "flex";
-  }
-});
 
 
     // 4. Trigger game start for all 5 devices simultaneously
