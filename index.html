@@ -11,8 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
-  <!-- Full QR Code Scanner CDN link -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <script src="scripts/firebase-init.js"></script>
 </head>
 
@@ -44,14 +43,9 @@
           </div>
           <BR>
           <button class="button-29" id="register-btn" onclick="registerPlayer()">REGISTER</button>
-
         </div>
 
-
-
-
         <p id="error-msg" style="color: red;"></p>
-
 
         <div id="lobby-list">
           <h3>Team Lobby</h3>
@@ -83,6 +77,8 @@
       </div>
     </div>
   </div>
+
+
   <script>
     // Unlocks audio on the player's first tap anywhere on the screen
     document.addEventListener("touchstart", () => {
