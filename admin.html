@@ -17,76 +17,23 @@
 
 <body>
 
-  <div id="admin-login-overlay" style="
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 20, 26, 0.95);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      font-family: sans-serif;
-      ">
-    <form id="admin-login-form" style="
-      background: #23232e;
-      padding: 24px;
-      border-radius: 12px;
-      width: 345px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      color: white;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-      ">
-      <h2 style="margin: 0 0 4px 0; font-size: 18px; text-align: center;">Admin Login</h2>
 
-      <input type="email" id="admin-email" placeholder="Admin Email" required style="
-        padding: 10px;
-        border-radius: 6px;
-        border: 1px solid #444;
-        background: #14141a;
-        color: white;
-        font-size: 14px;
-        " />
-
-      <input type="password" id="admin-password" placeholder="Password" required style="
-        padding: 10px;
-        border-radius: 6px;
-        border: 1px solid #444;
-        background: #14141a;
-        color: white;
-        font-size: 14px;
-        " />
-
-      <button type="button" onclick="loginAdmin()" id="admin-login-btn" style="
-        padding: 10px;
-        border-radius: 6px;
-        border: none;
-        background: #ff6600;
-        color: white;
-        font-weight: bold;
-        font-size: 16px;
-        cursor: pointer;
-        ">Sign In</button>
-
-
-      <p id="admin-login-error" style="
-        color: #ff5555;
-        font-size: 13px;
-        margin: 0;
-        text-align: center;
-        display: none;
-      "></p>
-    </form>
-  </div>
-
-
-
+  <!--
+  <div id="admin-login-overlay">
+  <form id="admin-login-form">
+    <h2>Admin Login</h2>
+    <input type="email" id="admin-email" placeholder="Admin Email" required />
+    <input type="password" id="admin-password" placeholder="Password" required />
+    <button type="button" onclick="loginAdmin()" id="admin-login-btn">Sign In</button>
+    <p id="admin-login-error"></p>
+  </form>
+</div>
+-->
 
   <div id="bodyCenter">
     <div class="app-wrapper">
 
-      <div class="top-header">
+      <div class="adminHeader">
         <div class="adminLogo">
           <div class="video-banner">
             <video class="bg-video" autoplay loop muted playsinline>
@@ -95,9 +42,17 @@
           </div>
         </div>
         <div class="adminStats">
+          <div class="stat-box">
+            CURRENT PHASE: <span class="value">1</span><BR>
+            CURRENT CLUE: <span class="value">1</span><BR>
+          </div>
+          <div class="stat-box">
+            CURRENT TIME: <span class="value">00:00:00</span><BR>
+            GAME TIME: <span class="value">00:00:00</span><BR>
+          </div>
+          <div class="stat-box">Column 3</div>
           <p id="error-msg" style="color: red;"></p>
-          Status: <span id="status">waiting</span><br>
-          Game Time:<br>
+
           <button id="start-game-btn" class="button-29" onclick="startGame()">BEGIN</button>
 
         </div>
@@ -145,8 +100,6 @@
 
     </div>
   </div>
-
-
 
   <script>
     firebase.auth().onAuthStateChanged((user) => {
@@ -245,7 +198,6 @@
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
         document.getElementById("status").innerText = snapshot.val();
         if (snapshot.val() === "playing") {
-          //playStartChime();
           //clearInterval(statusInterval);
         }
       } catch (error) {
@@ -253,10 +205,6 @@
       }
     }
   </script>
-
-
-
-
 </body>
 
 </html>
