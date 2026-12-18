@@ -168,40 +168,47 @@
     }
 
     firebase.auth().onAuthStateChanged((user) => {
-      if (user) {
-        firebase.database().ref("hunt/players").on("value", (snapshot) => {
-          const players = snapshot.val() || {};
-          const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+  if (user && !user.isAnonymous) {
+    // Already signed in as admin: hide overlay and load dashboard
+    document.getElementById("admin-login-overlay").style.display = "none";
+    document.getElementById("error-msg").innerText = "Signed in as Admin";
 
-          document.getElementById("player-count").innerText = playerEntries.length;
+    firebase.database().ref("hunt/players").on("value", (snapshot) => {
+      const players = snapshot.val() || {};
+      const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
-          const lobbyList = document.getElementById("lobby-list");
-          const listItems = [...lobbyList.querySelectorAll("li")];
+      document.getElementById("player-count").innerText = playerEntries.length;
 
-          listItems.forEach((li, index) => {
-            const img = li.querySelector("img");
-            const span = li.querySelector("span");
-            const player = playerEntries[index];
+      const lobbyList = document.getElementById("lobby-list");
+      const listItems = [...lobbyList.querySelectorAll("li")];
 
-            if (player) {
-              li.style.opacity = 1;
-              img.style.opacity = "1";
-              img.style.backgroundColor = `var(--player${index + 1}color)`;
-              img.src = player.avatar || "elements/Avatar2.svg";
-              span.innerText = `${player.name}`;
-              span.style.color = `var(--player${index + 1}color)`;
-            } else {
-              img.src = "elements/Avatar2.svg";
-              span.innerText = `Player ${index + 1}`;
-              span.style.color = "#888";
-            }
-          });
+      listItems.forEach((li, index) => {
+        const img = li.querySelector("img");
+        const span = li.querySelector("span");
+        const player = playerEntries[index];
 
-          // Show start button once 5 players join
-          document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
-        });
-      }
-    })
+        if (player) {
+          li.style.opacity = 1;
+          img.style.opacity = "1";
+          img.style.backgroundColor = `var(--player${index + 1}color)`;
+          img.src = player.avatar || "elements/Avatar2.svg";
+          span.innerText = `${player.name}`;
+          span.style.color = `var(--player${index + 1}color)`;
+        } else {
+          img.src = "elements/Avatar2.svg";
+          span.innerText = `Player ${index + 1}`;
+          span.style.color = "#888";
+        }
+      });
+
+      document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+    });
+  } else {
+    // Not signed in (or only signed in anonymously): ensure login overlay is visible
+    document.getElementById("admin-login-overlay").style.display = "flex";
+  }
+});
+
 
     // 4. Trigger game start for all 5 devices simultaneously
     function startGame() {
@@ -228,9 +235,8 @@
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
         document.getElementById("status").innerText = snapshot.val();
         if (snapshot.val() === "playing") {
-          playStartChime();
-          clearInterval(statusInterval);
-          window.location.replace("Combination/index.html");
+          //playStartChime();
+          //clearInterval(statusInterval);
         }
       } catch (error) {
         console.error("Status check failed:", error);
