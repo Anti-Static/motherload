@@ -13,6 +13,7 @@
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <script src="scripts/firebase-init.js"></script>
+  <script src="scripts/cameraCapture.js"></script>
 </head>
 
 <body>
@@ -75,13 +76,23 @@
           </ul>
         </div>
 
-        <div id="messageWindowBase"  style="display:none">
+        <div id="messageWindowBase" style="display:none">
           <div id="messageWindow">
             <h1 class="raised-bevel-text">Message goes here.</h1>
             Lorem ipsum dolor set amit.
             <p>
-            <button id="dismissBtn" class="button-29" onclick="dismissMessage()">OK</button>
+              <button id="dismissBtn" class="button-29" onclick="dismissMessage()">OK</button>
           </div>
+        </div>
+
+
+        <div id="cameraCapture">
+          <!-- Hidden native camera input -->
+          <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
+
+          <!-- Styled button for the player to tap -->
+          <button id="take-photo-btn">Take Photo</button>
+          <p id="upload-status"></p>
         </div>
 
       </div>
@@ -240,6 +251,7 @@
           clearInterval(statusInterval);
           //window.location.replace("Combination/index.html");
           document.getElementById("lobby-list").style.display = "none";
+          document.getElementById("cameraCapture").style.display = "block";
         }
       } catch (error) {
         console.error("Status check failed:", error);
