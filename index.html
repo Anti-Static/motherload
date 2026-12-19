@@ -20,85 +20,100 @@
 
   <div id="bodyCenter">
     <div id="phoneWindow">
-      <div id="registration-screen">
-        <div class="video-banner">
-          <video class="bg-video" autoplay loop muted playsinline>
-            <source src="elements/mllogo.mp4" type="video/mp4">
-          </video>
-        </div>
 
-        <span id="status">waiting</span>
-        <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
-
-        <div id="interface" style="display:none">
-          <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
-          <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
-          <div class="avatar-parent">
-            <div class="avatar-wrapper">
-              <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;" />
-              <label for="avatar-input" class="avatarAddBtn">
-                +
-              </label>
-
-              <br><br>
-              <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
-            </div>
-          </div>
-          <BR>
-          <button class="button-29" id="register-btn" onclick="registerPlayer()">REGISTER</button>
-        </div>
-
-        <p id="error-msg" style="color: red;"></p>
-
-        <div id="lobby-list">
-          <h3>Team Lobby</h3>
-          <h2>(<span id="player-count">0</span>/5 Ready)</h2>
-          <ul style="list-style:none; padding:0;">
-            <li>
-              <img src="elements/Avatar2.svg" />
-              <span class="playerName">Player 1</span>
-            </li>
-            <li>
-              <img src="elements/Avatar2.svg" />
-              <span class="playerName">Player 2</span>
-            </li>
-            <li>
-              <img src="elements/Avatar2.svg" />
-              <span class="playerName">Player 3</span>
-            </li>
-            <li>
-              <img src="elements/Avatar2.svg" />
-              <span class="playerName">Player 4</span>
-            </li>
-            <li>
-              <img src="elements/Avatar2.svg" />
-              <span class="playerName">Player 5</span>
-            </li>
-          </ul>
-        </div>
-
-        <div id="messageWindowBase" style="display:none">
-          <div id="messageWindow">
-            <h1 class="raised-bevel-text">Message goes here.</h1>
-            Lorem ipsum dolor set amit.
-            <p>
-              <button id="dismissBtn" class="button-29" onclick="dismissMessage()">OK</button>
-          </div>
-        </div>
-
-
-        <div id="cameraCapture">
-          <!-- Hidden native camera input -->
-          <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
-
-          <!-- Styled button for the player to tap -->
-          <button id="take-photo-btn" class="orangeGlowButton">Take Photo</button>
-          <p id="upload-status"></p>
-        </div>
-
+      <div class="video-banner">
+        <video class="bg-video" autoplay loop muted playsinline>
+          <source src="elements/mllogo.mp4" type="video/mp4">
+        </video>
       </div>
+
+      <span id="status">waiting</span><br>
+      <span id="error-msg" style="color: red;"></span>
+
+
+      <!-- INTERFACE DIV -------------------------- -->
+      <div id="interface" style="display:none">
+        <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
+        <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
+        <div class="avatar-parent">
+          <div class="avatar-wrapper">
+            <img src="elements/Avatar2.svg" id="avatar-preview" style="display:block; width:240px; height:240px;" />
+            <label for="avatar-input" class="avatarAddBtn">
+              +
+            </label>
+
+            <br><br>
+            <input type="file" id="avatar-input" accept="image/*" capture="user" style="display:none;" onchange="handleSelfie(event)" />
+          </div>
+        </div>
+        <BR>
+        <button class="button-29" id="register-btn" onclick="registerPlayer()">REGISTER</button>
+      </div>
+
+
+      <!-- LOBBY LIST DIV -------------------------- -->
+      <div id="lobby-list">
+        <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
+        <h3>Team Lobby</h3>
+        <h2>(<span id="player-count">0</span>/5 Ready)</h2>
+        <ul style="list-style:none; padding:0;">
+          <li>
+            <img src="elements/Avatar2.svg" />
+            <span class="playerName">Player 1</span>
+          </li>
+          <li>
+            <img src="elements/Avatar2.svg" />
+            <span class="playerName">Player 2</span>
+          </li>
+          <li>
+            <img src="elements/Avatar2.svg" />
+            <span class="playerName">Player 3</span>
+          </li>
+          <li>
+            <img src="elements/Avatar2.svg" />
+            <span class="playerName">Player 4</span>
+          </li>
+          <li>
+            <img src="elements/Avatar2.svg" />
+            <span class="playerName">Player 5</span>
+          </li>
+        </ul>
+      </div>
+
+      <div id="messageWindowBase" style="display:none">
+        <div id="messageWindow">
+          <h1 class="raised-bevel-text">Message goes here.</h1>
+          Lorem ipsum dolor set amit.
+          <p>
+            <button id="dismissBtn" class="button-29" onclick="dismissMessage()">OK</button>
+        </div>
+      </div>
+
+
+      <!-- CAMERA CAPTURE DIV -------------------------- -->
+      <div id="cameraCapture">
+        <!-- Hidden native camera input -->
+        <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
+
+        <!-- Styled button for the player to tap -->
+        <button id="take-photo-btn" class="orangeGlowButton">Take Photo</button>
+        <p id="upload-status"></p>
+      </div>
+
+
+
+
+
+
     </div>
   </div>
+
+
+
+
+
+
+
 
 
   <script>
@@ -149,6 +164,20 @@
         console.error("Auth/registration check failed:", error);
       }
     });
+
+    function showRegisteredUI(p) {
+      console.log("showRegisteredUI");
+      document.getElementById("interface").style.display = "none";
+      document.getElementById("join-btn").style.display = "none";
+      document.getElementById("lobby-list").style.display = "block";
+    }
+
+    function showRegistrationUI() {
+      console.log("showRegistrationUI");
+      document.getElementById("interface").style.display = "none";
+      document.getElementById("join-btn").style.display = "block";
+      document.getElementById("lobby-list").style.display = "block";
+    }
 
 
     let playerAvatarDataUrl = ""; // Holds the compressed selfie string
