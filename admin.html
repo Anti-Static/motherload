@@ -48,13 +48,13 @@
             CURRENT CLUE: <span class="value">1</span><BR>
           </div>
           <div class="stat-box">
-            CURRENT TIME: <span class="value">00:00:00</span><BR>
-            GAME TIME: <span class="value">00:00:00</span><BR>
+            CURRENT TIME: <span id="current-time" class="value">00:00:00</span><BR>
+            GAME TIME: <span id="game-timer" class="value">00:00:00</span><BR>
           </div>
           <div class="stat-box">
             GAME STATUS: <span id="status" class="value">LOADING</span><BR>
             SERVER STATUS: <span id="error-msg" style="color: red;"></span>
-        </div>
+          </div>
 
 
           <button id="start-game-btn" class="button-29" onclick="startGame()">BEGIN</button>
@@ -111,6 +111,7 @@
         document.getElementById("error-msg").innerText = "Signed in as Admin";
         checkFirebaseStatus();
         startPhotoPolling("clue_1");
+        syncGameTimer();
       }
     });
 
@@ -196,6 +197,61 @@
     }
 
 
+    let gameStartTime = null;
+    let timerInterval = null;
+
+    // Call this when the admin logs in AND right after clicking "Start Game"
+    async function syncGameTimer() {
+      try {
+        const user = firebase.auth().currentUser;
+        if (!user) return;
+
+        const token = await user.getIdToken();
+        const dbUrl = firebase.app().options.databaseURL;
+
+        const response = await fetch(`${dbUrl}/hunt/gameState.json?auth=${token}`);
+        const gameState = await response.json();
+
+        if (gameState && gameState.status === "playing" && gameState.startTime) {
+          gameStartTime = gameState.startTime; // Store locally in milliseconds
+          startAdminClock();
+        } else {
+          gameStartTime = null;
+          clearInterval(timerInterval);
+          const timerEl = document.getElementById("game-timer");
+          if (timerEl) timerEl.textContent = "00:00:00";
+        }
+      } catch (error) {
+        console.error("Failed to sync game timer:", error);
+      }
+    }
+
+    function startAdminClock() {
+      clearInterval(timerInterval);
+      updateTimerDisplay(); // Update immediately without waiting 1 second
+      timerInterval = setInterval(updateTimerDisplay, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!gameStartTime) return;
+
+      // Guard against minor clock skew if the server timestamp is a few ms ahead
+      const elapsedMs = Math.max(0, Date.now() - gameStartTime);
+
+      const totalSeconds = Math.floor(elapsedMs / 1000);
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+      const seconds = String(totalSeconds % 60).padStart(2, "0");
+
+      const timerEl = document.getElementById("game-timer");
+      if (timerEl) {
+        timerEl.textContent = `${hours}:${minutes}:${seconds}`;
+        document.getElementById("current-time").textContent = new Date(Date.now()).toTimeString().slice(0, 8);
+      }
+    }
+
+
+
     async function checkFirebaseStatus() {
       try {
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
@@ -229,15 +285,16 @@
         const players = (await playersRes.json()) || {};
         const photos = (await photosRes.json()) || {};
 
-        // Build a lookup map of uid -> { name, colorVar } using the same player order as the lobby
+        // Map uid -> { name, colorVar, score }
         const playerEntries = Object.entries(players);
         const playerInfoByUid = {};
 
         playerEntries.forEach(([pUid, pData], index) => {
-          const playerNum = index + 1; // 1 through 5
+          const playerNum = index + 1;
           playerInfoByUid[pUid] = {
             name: pData?.username || pData?.name || pData?.playerName || `Player ${playerNum}`,
-            colorVar: `var(--player${playerNum}color, #ffffff)`
+            colorVar: `var(--player${playerNum}color, #333333)`,
+            score: Number(pData?.score) || 0
           };
         });
 
@@ -250,24 +307,15 @@
         photoEntries.forEach(([uid, photoData]) => {
           if (!photoData || !photoData.image) return;
 
-          // Skip if this exact photo timestamp is already rendered
-          if (renderedPhotoTimestamps[uid] === photoData.timestamp) return;
-          renderedPhotoTimestamps[uid] = photoData.timestamp;
-
-          // Fall back safely if a photo was uploaded from an unregistered test UID
           const info = playerInfoByUid[uid] || {
             name: "Unregistered Player",
-            colorVar: "#ffffff"
+            colorVar: "#555555",
+            score: 0
           };
 
-          const timeStr = photoData.timestamp ?
-            new Date(photoData.timestamp).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit"
-            }) :
-            "";
-
           let card = document.getElementById(`photo-card-${uid}`);
+
+          // Create card if it doesn't exist yet
           if (!card) {
             card = document.createElement("div");
             card.id = `photo-card-${uid}`;
@@ -279,20 +327,101 @@
 
             const label = document.createElement("p");
             label.className = "player-photo-label";
-            label.style.cssText = "margin: 8px 0 0; font-weight: bold; font-size: 14px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.6);";
+            label.style.cssText = "margin: 8px 0 4px; font-weight: bold; font-size: 14px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.6);";
+
+            const scoreText = document.createElement("p");
+            scoreText.className = "player-photo-score";
+            scoreText.style.cssText = "margin: 0 0 8px; font-size: 13px; color: #ffffff; font-weight: 600;";
+
+            // Button row: -1 pt and +1 pt
+            const btnRow = document.createElement("div");
+            btnRow.style.cssText = "display: flex; gap: 8px; justify-content: center;";
+
+            const minusBtn = document.createElement("button");
+            minusBtn.textContent = "-";
+            minusBtn.className = "score-btn";
+            minusBtn.style.cssText = "flex: 1; padding: 6px 0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; background: rgba(0,0,0,0.35); color: #fff;";
+            minusBtn.addEventListener("click", () => adjustPlayerScore(uid, -50, card));
+
+            const plusBtn = document.createElement("button");
+            plusBtn.textContent = "+";
+            plusBtn.className = "score-btn";
+            plusBtn.style.cssText = "flex: 1; padding: 6px 0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; background: #ffffff; color: #111;";
+            plusBtn.addEventListener("click", () => adjustPlayerScore(uid, 50, card));
+
+            btnRow.appendChild(minusBtn);
+            btnRow.appendChild(plusBtn);
 
             card.appendChild(img);
             card.appendChild(label);
+            card.appendChild(scoreText);
+            card.appendChild(btnRow);
             gallery.appendChild(card);
           }
 
-          // Apply player color background, image, and username
-          card.style.backgroundColor = info.colorVar;
-          card.querySelector(".player-photo-img").src = photoData.image;
-          card.querySelector(".player-photo-label").textContent = `${info.name} (${timeStr})`;
+          // Always keep the displayed score synced with Firebase
+          const scoreEl = card.querySelector(".player-photo-score");
+          if (scoreEl) scoreEl.textContent = `Score: ${info.score}`;
+
+          // Only re-render the image & timestamp if a new/retaken photo arrived
+          if (renderedPhotoTimestamps[uid] !== photoData.timestamp) {
+            renderedPhotoTimestamps[uid] = photoData.timestamp;
+
+            const timeStr = photoData.timestamp ?
+              new Date(photoData.timestamp).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+              }) :
+              "";
+
+            card.style.backgroundColor = info.colorVar;
+            card.querySelector(".player-photo-img").src = photoData.image;
+            card.querySelector(".player-photo-label").textContent = `${info.name} (${timeStr})`;
+          }
         });
       } catch (error) {
         console.error("Photo poll failed:", error);
+      }
+    }
+
+    async function adjustPlayerScore(uid, delta, cardEl) {
+      const buttons = cardEl.querySelectorAll(".score-btn");
+      const scoreEl = cardEl.querySelector(".player-photo-score");
+
+      // Disable buttons during save to prevent accidental double-taps
+      buttons.forEach((btn) => (btn.disabled = true));
+
+      try {
+        const user = firebase.auth().currentUser;
+        if (!user) return;
+
+        const token = await user.getIdToken();
+        const dbUrl = firebase.app().options.databaseURL;
+        const playerUrl = `${dbUrl}/hunt/players/${uid}.json?auth=${token}`;
+
+        // 1. Fetch current score first so we always add/subtract accurately
+        const res = await fetch(playerUrl);
+        const playerData = (await res.json()) || {};
+        const currentScore = Number(playerData.score) || 0;
+        const newScore = Math.max(0, currentScore + delta); // Prevents negative scores (remove Math.max if negatives are allowed)
+
+        // 2. Patch just the score field in Firebase
+        await fetch(playerUrl, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            score: newScore
+          })
+        });
+
+        // 3. Update the card's score display immediately
+        if (scoreEl) scoreEl.textContent = `Score: ${newScore}`;
+      } catch (error) {
+        console.error("Failed to update score:", error);
+      } finally {
+        buttons.forEach((btn) => (btn.disabled = false));
       }
     }
 

@@ -9,6 +9,7 @@ body {
   background-image: linear-gradient(rgba(80, 40, 0, .7) .1em, transparent .1em), linear-gradient(90deg, rgba(80, 40, 0, .7) .1em, transparent .1em);
   background-size: 10px 10px;
   color: white;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 /* Add this class via JS when your p5.js game starts to lock scrolling during gameplay */
@@ -58,6 +59,65 @@ canvas {
   user-select: none;
   -webkit-user-select: none;
 }
+
+#player-hud {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  /* Adds extra breathing room above the iPhone home bar */
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(22, 25, 32, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  box-sizing: border-box;
+}
+#player-avatar-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 3px;
+  border: 3px solid var(--player1color, #ffffff);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+#player-hud-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+#player-hud-info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#player-hud-score {
+  font-size: 36px;
+  font-weight: bold;
+  padding: 4px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+
+
 
 .title {
   color: #FF6600;
@@ -461,7 +521,6 @@ h2 {
   background-color: #222;
   padding:20px;
   margin-left: 20px;
-  opacity: .9;
   color:#fff;
   border-radius: 30px;
 }

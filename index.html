@@ -31,6 +31,19 @@
       <span id="error-msg" style="color: red;"></span>
 
 
+
+      <!-- PLAYER HUD DIV -------------------------- -->
+      <div id="player-hud" style="display: none;">
+        <div id="player-avatar-ring">
+          <img id="player-hud-avatar" src="elements/Avatar2.svg" alt="Your Avatar">
+        </div>
+        <div id="player-hud-info">
+          <span id="player-hud-name">Player</span>
+          <span id="player-hud-score">0</span>
+        </div>
+      </div>
+
+
       <!-- INTERFACE DIV -------------------------- -->
       <div id="interface" style="display:none">
         <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
@@ -304,17 +317,24 @@
     let lastStatus = "";
 
     async function checkFirebaseStatus() {
-      console.log("checkFirebaseStatus");
       try {
         const user = firebase.auth().currentUser;
         if (!user) return;
 
         const token = await user.getIdToken();
         const dbUrl = firebase.app().options.databaseURL;
-        const response = await fetch(`${dbUrl}/hunt/gameState/status.json?auth=${token}`);
-        const statusVal = await response.json();
 
-        console.log("Current Firebase status:", statusVal);
+        // Fetch game status and all players together in one Safari-safe round trip
+        const [statusRes, playersRes] = await Promise.all([
+          fetch(`${dbUrl}/hunt/gameState/status.json?auth=${token}`),
+          fetch(`${dbUrl}/hunt/players.json?auth=${token}`)
+        ]);
+
+        const statusVal = await statusRes.json();
+        const allPlayers = await playersRes.json();
+
+        // Keep the player's avatar, colored ring, and live score updated
+        updatePlayerHUD(allPlayers, user.uid);
 
         const statusEl = document.getElementById("status");
         if (statusEl) statusEl.innerText = statusVal;
@@ -327,16 +347,10 @@
             const cameraEl = document.getElementById("cameraCapture");
 
             if (lobbyEl) lobbyEl.style.display = "none";
-            if (cameraEl) {
-              cameraEl.style.display = "block";
-            } else {
-              console.error("Could not find element with id='cameraCapture'");
-            }
+            if (cameraEl) cameraEl.style.display = "block";
 
             try {
-              if (typeof playSound === "function") {
-                playSound("chime1");
-              }
+              if (typeof playSound === "function") playSound("chime1");
             } catch (audioErr) {
               console.warn("Audio blocked until user interaction:", audioErr);
             }
@@ -348,6 +362,8 @@
         console.error("Status check failed:", error);
       }
     }
+
+
     // Sign in anonymously, run an immediate check, then poll every 5 seconds
     firebase.auth().signInAnonymously()
       .then(() => {
@@ -357,6 +373,52 @@
       .catch((error) => {
         console.error("Player auth failed:", error);
       });
+
+
+    function updatePlayerHUD(allPlayers, currentUid) {
+      console.log("updatePlayerHUD");
+      if (!allPlayers || !currentUid || !allPlayers[currentUid]) return;
+      const playerEntries = Object.entries(allPlayers);
+      const playerIndex = playerEntries.findIndex(([uid]) => uid === currentUid);
+      if (playerIndex === -1) return;
+
+      const playerData = allPlayers[currentUid];
+      const playerNum = playerIndex + 1; // 1 through 5
+
+      const hud = document.getElementById("player-hud");
+      const ring = document.getElementById("player-avatar-ring");
+      const avatarImg = document.getElementById("player-hud-avatar");
+      const nameEl = document.getElementById("player-hud-name");
+      const scoreEl = document.getElementById("player-hud-score");
+
+      if (!hud) return;
+
+      // Show the HUD once the player is registered
+      hud.style.display = "flex";
+
+      // Set ring color to match their player slot (--player1color ... --player5color)
+      if (ring) {
+        ring.style.borderColor = `var(--player${playerNum}color, #ffffff)`;
+      }
+
+      // Set selfie avatar (or fallback to Avatar2.svg)
+      const avatarSrc = playerData.avatar || "elements/Avatar2.svg";
+      if (avatarImg && avatarImg.src !== avatarSrc) {
+        avatarImg.src = avatarSrc;
+      }
+
+      // Update username and live score
+      if (nameEl) {
+        nameEl.textContent = playerData.name || `Player ${playerNum}`;
+      }
+      if (scoreEl) {
+        const pts = Number(playerData.score) || 0;
+        scoreEl.textContent = `${pts}`;
+      }
+
+      console.log("playerData.name");
+      console.log(playerData.name);
+    }
   </script>
 </body>
 
