@@ -249,7 +249,7 @@
         if (snapshot.val() === "playing") {
           console.log("playing");
           console.log("display cameraCapture");
-          playStartChime();
+          playSound("chime1");
           clearInterval(statusInterval);
           //window.location.replace("Combination/index.html");
           document.getElementById("lobby-list").style.display = "none";
