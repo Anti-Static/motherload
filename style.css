@@ -197,7 +197,7 @@ h2 {
 
 
 
-.neon-bevel-btn {
+.orangeGlowButton {
   width:100%;
   /* Vertical gradient for a subtle curved surface */
   background: linear-gradient(180deg, #ff7a1a 0%, #ff4a00 100%);
@@ -214,7 +214,7 @@ h2 {
 }
 
 /* Tactile press-down effect on click */
-.neon-bevel-btn:active {
+.orangeGlowButton:active {
   transform: translateY(3px);
 }
 
