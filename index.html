@@ -28,8 +28,9 @@
         </div>
 
         <span id="status">waiting</span>
+        <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
+
         <div id="interface" style="display:none">
-          <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
           <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
           <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
           <div class="avatar-parent">
@@ -113,10 +114,42 @@
 
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
 
-    // 1. Sign in anonymously on page load
-    firebase.auth().signInAnonymously().catch((error) => {
-      document.getElementById("error-msg").innerText = "Auth failed: " + error.message;
+    // check for sign in
+    firebase.auth().onAuthStateChanged(async (user) => {
+      try {
+        // 1. If not signed in yet, create the anonymous session (replaces your old 3 lines)
+        if (!user) {
+          const cred = await firebase.auth().signInAnonymously();
+          user = cred.user;
+        }
+
+        // 2. Check if this UID already registered a username in Firebase
+        const token = await user.getIdToken();
+        const dbUrl = firebase.app().options.databaseURL;
+        const response = await fetch(`${dbUrl}/hunt/players/${user.uid}.json?auth=${token}`);
+        const playerData = await response.json();
+
+        if (playerData && (playerData.username || playerData.name)) {
+          // Already registered -> show Lobby / Game UI
+          showRegisteredUI(playerData);
+        } else {
+          // Not registered yet -> show Registration Form
+          showRegistrationUI();
+        }
+
+        // 3. Start polling game status
+        checkFirebaseStatus();
+        clearInterval(statusInterval);
+        statusInterval = setInterval(checkFirebaseStatus, 5000);
+
+      } catch (error) {
+        // Keeps your exact error display if anything fails
+        const errEl = document.getElementById("error-msg");
+        if (errEl) errEl.innerText = "Auth failed: " + error.message;
+        console.error("Auth/registration check failed:", error);
+      }
     });
+
 
     let playerAvatarDataUrl = ""; // Holds the compressed selfie string
 
@@ -236,8 +269,6 @@
         errorMsg.innerText = "";
       });
     }
-
-
 
 
     let statusInterval;
