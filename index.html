@@ -91,7 +91,7 @@
           <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
 
           <!-- Styled button for the player to tap -->
-          <button class="orangeGlowButton id="take-photo-btn">Take Photo</button>
+          <button class="orangeGlowButton id=" take-photo-btn">Take Photo</button>
           <p id="upload-status"></p>
         </div>
 
@@ -245,29 +245,39 @@
     async function checkFirebaseStatus() {
       try {
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
-        document.getElementById("status").innerText = snapshot.val();
-        if (snapshot.val() === "playing") {
-          console.log("playing");
-          console.log("display cameraCapture");
-          playSound("chime1");
+        const statusVal = snapshot.val();
+        console.log("Current Firebase status:", statusVal);
+
+        const statusEl = document.getElementById("status");
+        if (statusEl) statusEl.innerText = statusVal;
+
+        if (statusVal === "playing") {
           clearInterval(statusInterval);
-          //window.location.replace("Combination/index.html");
-          document.getElementById("lobby-list").style.display = "none";
-          document.getElementById("cameraCapture").style.display = "block";
+
+          // 1. Update UI immediately before running audio or optional code
+          const lobbyEl = document.getElementById("lobby-list");
+          const cameraEl = document.getElementById("cameraCapture");
+
+          if (lobbyEl) lobbyEl.style.display = "none";
+          if (cameraEl) {
+            cameraEl.style.display = "block";
+          } else {
+            console.error("Could not find element with id='cameraCapture'");
+          }
+
+          // 2. Play chime safely so autoplay blocks don't break the UI
+          try {
+            if (typeof playStartChime === "function") {
+              playStartChime();
+            }
+          } catch (audioErr) {
+            console.warn("Audio blocked until user interaction:", audioErr);
+          }
         }
       } catch (error) {
         console.error("Status check failed:", error);
       }
     }
-
-    firebase.auth().signInAnonymously()
-      .then(() => {
-        checkFirebaseStatus();
-        statusInterval = setInterval(checkFirebaseStatus, 5000);
-      })
-      .catch((error) => {
-        console.error("Player auth failed:", error);
-      });
   </script>
 </body>
 
