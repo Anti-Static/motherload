@@ -28,8 +28,8 @@
         </div>
 
         <span id="status">waiting</span>
-        <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
         <div id="interface" style="display:none">
+          <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
           <input type="text" id="room-code" placeholder="Room Code" maxlength="4" /><br><br>
           <input type="text" id="player-name" placeholder="Username" maxlength="15" /><br><br>
           <div class="avatar-parent">
@@ -91,7 +91,7 @@
           <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
 
           <!-- Styled button for the player to tap -->
-          <button class="camera-input" id="take-photo-btn">Take Photo</button>
+          <button class="orangeGlowButton id="take-photo-btn">Take Photo</button>
           <p id="upload-status"></p>
         </div>
 
