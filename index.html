@@ -27,9 +27,6 @@
         </video>
       </div>
 
-      <span id="status">waiting</span><br>
-      <span id="error-msg" style="color: red;"></span>
-
 
 
       <!-- PLAYER HUD DIV -------------------------- -->
@@ -39,7 +36,10 @@
         </div>
         <div id="player-hud-info">
           <span id="player-hud-name">Player</span>
-          <span id="player-hud-stats">PHASE 1</span>
+          <span id="player-hud-stats">
+            <span id="status">waiting</span><br>
+            <span id="error-msg" style="color: red;"></span>
+          </span>
           <span id="player-hud-score">0</span>
         </div>
       </div>
@@ -94,6 +94,7 @@
         </ul>
       </div>
 
+
       <div id="messageWindowBase" style="display:none">
         <div id="messageWindow">
           <h1 class="raised-bevel-text">Message goes here.</h1>
@@ -104,18 +105,17 @@
       </div>
 
 
-      <!-- CAMERA CAPTURE DIV -------------------------- -->
-      <div id="cameraCapture">
-        <!-- Hidden native camera input -->
-        <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
+      <div id="mainPlayerContent">
+        <!-- CAMERA CAPTURE DIV -------------------------- -->
+        <div id="cameraCapture">
+          <!-- Hidden native camera input -->
+          <input type="file" id="camera-input" accept="image/*" capture="environment" style="display: none;">
 
-        <!-- Styled button for the player to tap -->
-        <button id="take-photo-btn" class="orangeGlowButton">Take Photo</button>
-        <p id="upload-status"></p>
+          Snap a photo of an interesting animal.
+          <button id="take-photo-btn" class="orangeGlowButton">Take Photo</button>
+          <p id="upload-status"></p>
+        </div>
       </div>
-
-
-
 
 
 
@@ -180,19 +180,20 @@
     });
 
     function showRegisteredUI(p) {
-      console.log("showRegisteredUI");
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "none";
       document.getElementById("lobby-list").style.display = "block";
     }
 
     function showRegistrationUI() {
-      console.log("showRegistrationUI");
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "block";
       document.getElementById("lobby-list").style.display = "block";
     }
 
+    function dismissMessage() {
+      document.getElementById("messageWindowBase").style.display = "none";
+    }
 
     let playerAvatarDataUrl = ""; // Holds the compressed selfie string
 
@@ -377,7 +378,6 @@
 
 
     function updatePlayerHUD(allPlayers, currentUid) {
-      console.log("updatePlayerHUD");
       if (!allPlayers || !currentUid || !allPlayers[currentUid]) return;
       const playerEntries = Object.entries(allPlayers);
       const playerIndex = playerEntries.findIndex(([uid]) => uid === currentUid);
@@ -414,11 +414,27 @@
       }
       if (scoreEl) {
         const pts = Number(playerData.score) || 0;
-        scoreEl.textContent = `${pts}`;
-      }
+        scoreEl.textContent = `${pts} ${pts === 1 ? "pt" : "pts"}`;
 
-      console.log("playerData.name");
-      console.log(playerData.name);
+        if (lastHudScore !== null && pts !== lastHudScore) {
+          playSound("chime2");
+          showScoreDelta(pts - lastHudScore, scoreEl);
+        }
+        lastHudScore = pts;
+      }
+    }
+
+    let lastHudScore = null;
+
+    function showScoreDelta(diff, scoreEl) {
+      if (!scoreEl || diff === 0) return;
+
+      const badge = document.createElement("span");
+      badge.className = `score-delta ${diff > 0 ? "positive" : "negative"}`;
+      badge.textContent = diff > 0 ? `+${diff}` : `${diff}`;
+
+      scoreEl.appendChild(badge);
+      badge.addEventListener("animationend", () => badge.remove());
     }
   </script>
 </body>
