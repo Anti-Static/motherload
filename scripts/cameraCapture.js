@@ -3,43 +3,43 @@ const takePhotoBtn = document.getElementById("take-photo-btn");
 const uploadStatus = document.getElementById("upload-status");
 
 // Trigger the native phone camera when the player taps your button
-    document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
       takePhotoBtn.addEventListener("click", () => {
         cameraInput.click();
       });
+
+
+      // Handle the photo once the player snaps it and taps "Use Photo"
+      cameraInput.addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        uploadStatus.textContent = "Compressing & uploading...";
+        takePhotoBtn.disabled = true;
+
+        try {
+          // 1. Resize and compress to a ~800px wide JPEG Base64 string
+          const base64Photo = await compressImage(file, 800, 0.7);
+
+          // 2. Get current player UID and save to a dedicated /photos node
+          const uid = firebase.auth().currentUser.uid;
+          const clueId = "clue_1"; // Replace with your dynamic clue ID
+
+          await firebase.database().ref(`hunt/photos/${clueId}/${uid}`).set({
+            image: base64Photo,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+
+          uploadStatus.textContent = "Photo uploaded!";
+        } catch (error) {
+          console.error("Photo upload failed:", error);
+          uploadStatus.textContent = "Upload failed. Please try again.";
+        } finally {
+          takePhotoBtn.disabled = false;
+          cameraInput.value = ""; // Reset input so they can retake if needed
+        }
+      });
     }
-
-    // Handle the photo once the player snaps it and taps "Use Photo"
-    cameraInput.addEventListener("change", async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      uploadStatus.textContent = "Compressing & uploading...";
-      takePhotoBtn.disabled = true;
-
-      try {
-        // 1. Resize and compress to a ~800px wide JPEG Base64 string
-        const base64Photo = await compressImage(file, 800, 0.7);
-
-        // 2. Get current player UID and save to a dedicated /photos node
-        const uid = firebase.auth().currentUser.uid;
-        const clueId = "clue_1"; // Replace with your dynamic clue ID
-
-        await firebase.database().ref(`hunt/photos/${clueId}/${uid}`).set({
-          image: base64Photo,
-          timestamp: firebase.database.ServerValue.TIMESTAMP
-        });
-
-        uploadStatus.textContent = "Photo uploaded!";
-      } catch (error) {
-        console.error("Photo upload failed:", error);
-        uploadStatus.textContent = "Upload failed. Please try again.";
-      } finally {
-        takePhotoBtn.disabled = false;
-        cameraInput.value = ""; // Reset input so they can retake if needed
-      }
-    });
-
     // Helper: Resizes an image file on an off-screen canvas and returns a Base64 string
     function compressImage(file, maxWidth = 800, quality = 0.7) {
       return new Promise((resolve, reject) => {
