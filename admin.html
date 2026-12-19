@@ -219,7 +219,7 @@
         const token = await user.getIdToken();
         const dbUrl = firebase.app().options.databaseURL;
 
-        // Fetch players and photos for the active clue over Safari-safe REST
+        // Fetch players and photos for the active clue
         const [playersRes, photosRes] = await Promise.all([
           fetch(`${dbUrl}/hunt/players.json?auth=${token}`),
           fetch(`${dbUrl}/hunt/photos/${clueId}.json?auth=${token}`)
@@ -227,6 +227,18 @@
 
         const players = (await playersRes.json()) || {};
         const photos = (await photosRes.json()) || {};
+
+        // Build a lookup map of uid -> { name, colorVar } using the same player order as the lobby
+        const playerEntries = Object.entries(players);
+        const playerInfoByUid = {};
+
+        playerEntries.forEach(([pUid, pData], index) => {
+          const playerNum = index + 1; // 1 through 5
+          playerInfoByUid[pUid] = {
+            name: pData?.username || pData?.name || pData?.playerName || `Player ${playerNum}`,
+            colorVar: `var(--player${playerNum}color, #ffffff)`
+          };
+        });
 
         const gallery = document.getElementById("photo-gallery");
         const countEl = document.getElementById("photo-count");
@@ -237,11 +249,16 @@
         photoEntries.forEach(([uid, photoData]) => {
           if (!photoData || !photoData.image) return;
 
-          // Skip if this exact photo timestamp is already displayed
+          // Skip if this exact photo timestamp is already rendered
           if (renderedPhotoTimestamps[uid] === photoData.timestamp) return;
           renderedPhotoTimestamps[uid] = photoData.timestamp;
 
-          const playerName = players[uid]?.username || "Unknown Player";
+          // Fall back safely if a photo was uploaded from an unregistered test UID
+          const info = playerInfoByUid[uid] || {
+            name: "Unregistered Player",
+            colorVar: "#ffffff"
+          };
+
           const timeStr = photoData.timestamp ?
             new Date(photoData.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
@@ -249,12 +266,11 @@
             }) :
             "";
 
-          // Reuse existing card if player retook their photo, or create a new one
           let card = document.getElementById(`photo-card-${uid}`);
           if (!card) {
             card = document.createElement("div");
             card.id = `photo-card-${uid}`;
-            card.style.cssText = "border: 1px solid #ccc; border-radius: 10px; padding: 8px; text-align: center; background: #fff;";
+            card.style.cssText = "border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2);";
 
             const img = document.createElement("img");
             img.className = "player-photo-img";
@@ -262,21 +278,23 @@
 
             const label = document.createElement("p");
             label.className = "player-photo-label";
-            label.style.cssText = "margin: 6px 0 0; font-weight: bold; font-size: 14px; color: #222;";
+            label.style.cssText = "margin: 8px 0 0; font-weight: bold; font-size: 14px; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.6);";
 
             card.appendChild(img);
             card.appendChild(label);
             gallery.appendChild(card);
           }
 
-          // Update image and label (works for both brand-new and retaken photos)
+          // Apply player color background, image, and username
+          card.style.backgroundColor = info.colorVar;
           card.querySelector(".player-photo-img").src = photoData.image;
-          card.querySelector(".player-photo-label").textContent = `${playerName} (${timeStr})`;
+          card.querySelector(".player-photo-label").textContent = `${info.name} (${timeStr})`;
         });
       } catch (error) {
         console.error("Photo poll failed:", error);
       }
     }
+
 
     function startPhotoPolling(clueId = "clue_1") {
       pollCluePhotos(clueId); // Run immediately on login
