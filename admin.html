@@ -18,16 +18,17 @@
 <body>
 
 
-
+<!--
+-->
   <div id="admin-login-overlay">
-  <form id="admin-login-form">
-    <h2>Admin Login</h2>
-    <input type="email" id="admin-email" placeholder="Admin Email" required />
-    <input type="password" id="admin-password" placeholder="Password" required />
-    <button type="button" onclick="loginAdmin()" id="admin-login-btn">Sign In</button>
-    <p id="admin-login-error"></p>
-  </form>
-</div>
+    <form id="admin-login-form">
+      <h2>Admin Login</h2>
+      <input type="email" id="admin-email" placeholder="Admin Email" required />
+      <input type="password" id="admin-password" placeholder="Password" required />
+      <button type="button" onclick="loginAdmin()" id="admin-login-btn">Sign In</button>
+      <p id="admin-login-error"></p>
+    </form>
+  </div>
 
 
   <div id="bodyCenter">
@@ -90,7 +91,9 @@
         <div class="mainAdmin">
           <h3>Contents</h3>
           <P>
-            Contents go here.
+            <button id="load-photos-btn">Load Clue 1 Photos</button>
+          <div id="photo-gallery" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 16px;"></div>
+
         </div>
       </div>
 
@@ -202,6 +205,67 @@
         console.error("Status check failed:", error);
       }
     }
+
+
+    async function loadCluePhotos(clueId = "clue_1") {
+      const gallery = document.getElementById("photo-gallery");
+      gallery.innerHTML = "<p>Loading photos...</p>";
+
+      try {
+        const user = firebase.auth().currentUser;
+        const token = await user.getIdToken();
+        const dbUrl = firebase.app().options.databaseURL;
+
+        // Fetch both players (for usernames) and photos for this clue
+        const [playersRes, photosRes] = await Promise.all([
+          fetch(`${dbUrl}/hunt/players.json?auth=${token}`),
+          fetch(`${dbUrl}/hunt/photos/${clueId}.json?auth=${token}`)
+        ]);
+
+        const players = (await playersRes.json()) || {};
+        const photos = await photosRes.json();
+
+        if (!photos) {
+          gallery.innerHTML = "<p>No photos submitted for this clue yet.</p>";
+          return;
+        }
+
+        gallery.innerHTML = ""; // Clear loading text
+
+        // Loop through each player's photo entry
+        Object.entries(photos).forEach(([uid, photoData]) => {
+          const playerName = players[uid]?.username || "Unknown Player";
+          const timeStr = photoData.timestamp ?
+            new Date(photoData.timestamp).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit"
+            }) :
+            "";
+
+          const card = document.createElement("div");
+          card.style.cssText = "border: 1px solid #ccc; border-radius: 10px; padding: 8px; text-align: center;";
+
+          const img = document.createElement("img");
+          img.src = photoData.image; // Base64 Data URL works directly as src
+          img.style.cssText = "width: 100%; border-radius: 8px; display: block;";
+
+          const label = document.createElement("p");
+          label.textContent = `${playerName} (${timeStr})`;
+          label.style.cssText = "margin: 6px 0 0; font-weight: bold; font-size: 14px;";
+
+          card.appendChild(img);
+          card.appendChild(label);
+          gallery.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Failed to load photos:", error);
+        gallery.innerHTML = "<p>Error loading photos.</p>";
+      }
+    }
+
+    document.getElementById("load-photos-btn").addEventListener("click", () => {
+      loadCluePhotos("clue_1");
+    });
   </script>
 </body>
 

@@ -241,43 +241,63 @@
 
 
     let statusInterval;
+    let lastStatus = "";
 
     async function checkFirebaseStatus() {
+      console.log("checkFirebaseStatus");
       try {
-        const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
-        const statusVal = snapshot.val();
+        const user = firebase.auth().currentUser;
+        if (!user) return;
+
+        const token = await user.getIdToken();
+        const dbUrl = firebase.app().options.databaseURL;
+        const response = await fetch(`${dbUrl}/hunt/gameState/status.json?auth=${token}`);
+        const statusVal = await response.json();
+
         console.log("Current Firebase status:", statusVal);
 
         const statusEl = document.getElementById("status");
         if (statusEl) statusEl.innerText = statusVal;
 
-        if (statusVal === "playing") {
-          clearInterval(statusInterval);
+        if (statusVal !== lastStatus) {
+          lastStatus = statusVal;
 
-          // 1. Update UI immediately before running audio or optional code
-          const lobbyEl = document.getElementById("lobby-list");
-          const cameraEl = document.getElementById("cameraCapture");
+          if (statusVal === "playing") {
+            const lobbyEl = document.getElementById("lobby-list");
+            const cameraEl = document.getElementById("cameraCapture");
 
-          if (lobbyEl) lobbyEl.style.display = "none";
-          if (cameraEl) {
-            cameraEl.style.display = "block";
-          } else {
-            console.error("Could not find element with id='cameraCapture'");
-          }
-
-          // 2. Play chime safely so autoplay blocks don't break the UI
-          try {
-            if (typeof playSound() === "function") {
-              playSound("chime1");
+            if (lobbyEl) lobbyEl.style.display = "none";
+            if (cameraEl) {
+              cameraEl.style.display = "block";
+            } else {
+              console.error("Could not find element with id='cameraCapture'");
             }
-          } catch (audioErr) {
-            console.warn("Audio blocked until user interaction:", audioErr);
+
+            try {
+              if (typeof playSound === "function") {
+                playSound("chime1");
+              }
+            } catch (audioErr) {
+              console.warn("Audio blocked until user interaction:", audioErr);
+            }
+          } else if (statusVal === "finished") {
+            clearInterval(statusInterval);
           }
         }
       } catch (error) {
         console.error("Status check failed:", error);
       }
     }
+    // Sign in anonymously, run an immediate check, then poll every 5 seconds
+    firebase.auth().signInAnonymously()
+      .then(() => {
+        checkFirebaseStatus();
+        statusInterval = setInterval(checkFirebaseStatus, 5000);
+      })
+      .catch((error) => {
+        console.error("Player auth failed:", error);
+      });
   </script>
 </body>
+
 </html>
