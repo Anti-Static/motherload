@@ -267,8 +267,8 @@
 
           // 2. Play chime safely so autoplay blocks don't break the UI
           try {
-            if (typeof playStartChime === "function") {
-              playStartChime();
+            if (typeof playSound() === "function") {
+              playSound("chime1");
             }
           } catch (audioErr) {
             console.warn("Audio blocked until user interaction:", audioErr);
