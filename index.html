@@ -247,6 +247,8 @@
         const snapshot = await firebase.database().ref("hunt/gameState/status").once("value");
         document.getElementById("status").innerText = snapshot.val();
         if (snapshot.val() === "playing") {
+          console.log("playing");
+          console.log("display cameraCapture");
           playStartChime();
           clearInterval(statusInterval);
           //window.location.replace("Combination/index.html");
