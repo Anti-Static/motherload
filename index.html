@@ -163,6 +163,10 @@
           numberOfPlayersExpected = count;
         }
 
+        for (let x = 0; x < numberOfPlayersExpected; x++) {
+
+        }
+
         if (playerData && (playerData.username || playerData.name)) {
           // Already registered -> show Lobby / Game UI
           showRegisteredUI(playerData);
@@ -188,18 +192,27 @@
       console.log("showRegisteredUI");
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "none";
-      document.getElementById("lobby-list").style.display = "block";
+      showLobbyList();
     }
 
     function showRegistrationUI() {
       console.log("showRegistrationUI");
+      document.getElementById("messageWindowBase").style.display = "block";
+      /*
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "block";
-      document.getElementById("lobby-list").style.display = "block";
+      showLobbyList();
+      document.getElementById("cameraCapture").style.display = "none";
+      */
+
     }
 
     function dismissMessage() {
       document.getElementById("messageWindowBase").style.display = "none";
+      document.getElementById("interface").style.display = "none";
+      document.getElementById("join-btn").style.display = "block";
+      showLobbyList();
+      document.getElementById("cameraCapture").style.display = "none";
     }
 
     let playerAvatarDataUrl = ""; // Holds the compressed selfie string
@@ -319,9 +332,40 @@
         document.getElementById("register-btn").disabled = true;
         document.getElementById("register-btn").innerText = "Waiting for team...";
         document.getElementById("interface").style.display = "none";
-        document.getElementById("lobby-list").style.display = "block";
+        showLobbyList();
         errorMsg.innerText = "";
       });
+    }
+
+    function renderLobbySlots() {
+      // Update the "/5 Ready" header number
+      const totalCountEl = document.getElementById("total-player-count");
+      if (totalCountEl) totalCountEl.innerText = numberOfPlayersExpected;
+
+      // Rebuild the <ul> slots to match totalPlayers
+      const ul = document.querySelector("#lobby-list ul");
+      if (!ul) return;
+
+      ul.innerHTML = "";
+      for (let i = 0; i < numberOfPlayersExpected; i++) {
+        const li = document.createElement("li");
+
+        const img = document.createElement("img");
+        img.src = "elements/Avatar2.svg";
+
+        const span = document.createElement("span");
+        span.className = "playerName";
+        span.innerText = `Player ${i + 1}`;
+
+        li.appendChild(img);
+        li.appendChild(span);
+        ul.appendChild(li);
+      }
+    }
+
+    function showLobbyList() {
+      renderLobbySlots();
+      document.getElementById("lobby-list").style.display = "block";
     }
 
 
@@ -438,9 +482,9 @@
     function showScoreDelta(diff, scoreEl) {
       if (!scoreEl || diff === 0) return;
 
-      if(diff>0){
+      if (diff > 0) {
         playSound("chime1");
-      }else{
+      } else {
         playSound("chime2");
       }
       const badge = document.createElement("span");

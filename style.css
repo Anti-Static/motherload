@@ -9,7 +9,7 @@ body {
   background-image: linear-gradient(rgba(80, 40, 0, .7) .1em, transparent .1em), linear-gradient(90deg, rgba(80, 40, 0, .7) .1em, transparent .1em);
   background-size: 10px 10px;
   color: white;
-  /*padding-bottom: calc(84px + env(safe-area-inset-bottom));*/
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 /* Add this class via JS when your p5.js game starts to lock scrolling during gameplay */
