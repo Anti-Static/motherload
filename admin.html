@@ -44,6 +44,7 @@
         </div>
         <div class="adminStats">
           <div class="stat-box">
+            NUMBER OF PLAYERS: <span id="playerNum" class="value">1</span><BR>
             CURRENT PHASE: <span class="value">1</span><BR>
             CURRENT CLUE: <span class="value">1</span><BR>
           </div>
@@ -104,42 +105,74 @@
   </div>
 
   <script>
-    firebase.auth().onAuthStateChanged((user) => {
-      if (user && !user.isAnonymous) {
-        // Already signed in as admin when the page loads
-        document.getElementById("admin-login-overlay").style.display = "none";
-        document.getElementById("error-msg").innerText = "Signed in as Admin";
-        checkFirebaseStatus();
-        startPhotoPolling("clue_1");
-        syncGameTimer();
-      }
-    });
+    function loginAdmin(event) {
+      // 1. Stop <form> submission from reloading the page
+      if (event) event.preventDefault();
 
-    function loginAdmin() {
-      const email = document.getElementById("admin-email").value;
-      const password = document.getElementById("admin-password").value;
+      const emailEl = document.getElementById("admin-email");
+      const passwordEl = document.getElementById("admin-password");
       const loginErrorEl = document.getElementById("admin-login-error");
+
+      if (!emailEl || !passwordEl) {
+        console.error("Missing admin-email or admin-password input in HTML");
+        return;
+      }
+
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
 
       firebase.auth().signInWithEmailAndPassword(email, password)
         .then(() => {
-          // Matches id="admin-login-overlay"
-          document.getElementById("admin-login-overlay").style.display = "none";
-          document.getElementById("error-msg").innerText = "Signed in as Admin";
-          checkFirebaseStatus();
+          // 2. Safely hide overlay and update status without crashing if an ID is missing
+          const overlay = document.getElementById("admin-login-overlay");
+          const errorMsg = document.getElementById("error-msg");
+
+          if (overlay) overlay.style.display = "none";
+          if (errorMsg) errorMsg.innerText = "Signed in as Admin";
+
+          if (typeof checkFirebaseStatus === "function") {
+            checkFirebaseStatus();
+          }
         })
         .catch((error) => {
-          // Show error inside the overlay so you can see it before logging in
-          loginErrorEl.innerText = "Login failed: " + error.message;
-          loginErrorEl.style.display = "block";
+          console.error("Admin login error:", error);
+          if (loginErrorEl) {
+            loginErrorEl.innerText = "Login failed: " + error.message;
+            loginErrorEl.style.display = "block";
+          }
         });
     }
 
-    firebase.auth().onAuthStateChanged((user) => {
+
+    let numberOfPlayersExpected = 5; // Safe default until Firebase responds
+
+    firebase.auth().onAuthStateChanged(async (user) => {
       if (user && !user.isAnonymous) {
         // Already signed in as admin: hide overlay and load dashboard
         document.getElementById("admin-login-overlay").style.display = "none";
         document.getElementById("error-msg").innerText = "Signed in as Admin";
 
+        // 1. Fetch numberOfPlayers once over Safari-safe REST (with 5 as a fallback)
+        let numberOfPlayersExpected = 5;
+        try {
+          const token = await user.getIdToken();
+          const dbUrl = firebase.app().options.databaseURL;
+          const res = await fetch(`${dbUrl}/hunt/gameState/numberOfPlayers.json?auth=${token}`);
+          const count = await res.json();
+          if (typeof count === "number" && count > 0) {
+            numberOfPlayersExpected = count;
+          }
+        } catch (err) {
+          console.error("Failed to fetch numberOfPlayers:", err);
+        }
+
+        document.getElementById("playerNum").innerText = numberOfPlayersExpected;
+
+        checkFirebaseStatus();
+        startPhotoPolling("clue_1");
+        syncGameTimer();
+
+        // 2. Now numberOfPlayersExpected is a real number ready for the player check
         firebase.database().ref("hunt/players").on("value", (snapshot) => {
           const players = snapshot.val() || {};
           const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
@@ -168,13 +201,15 @@
             }
           });
 
-          document.getElementById("start-game-btn").style.display = playerEntries.length >= 5 ? "block" : "none";
+          document.getElementById("start-game-btn").style.display =
+            playerEntries.length >= numberOfPlayersExpected ? "block" : "none";
         });
       } else {
         // Not signed in (or only signed in anonymously): ensure login overlay is visible
         document.getElementById("admin-login-overlay").style.display = "flex";
       }
     });
+
 
 
     // 4. Trigger game start for all 5 devices simultaneously

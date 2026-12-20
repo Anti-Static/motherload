@@ -414,10 +414,9 @@
       }
       if (scoreEl) {
         const pts = Number(playerData.score) || 0;
-        scoreEl.textContent = `${pts} ${pts === 1 ? "pt" : "pts"}`;
+        scoreEl.textContent = `${pts}`;
 
         if (lastHudScore !== null && pts !== lastHudScore) {
-          playSound("chime2");
           showScoreDelta(pts - lastHudScore, scoreEl);
         }
         lastHudScore = pts;
@@ -429,6 +428,11 @@
     function showScoreDelta(diff, scoreEl) {
       if (!scoreEl || diff === 0) return;
 
+      if(diff>0){
+        playSound("chime1");
+      }else{
+        playSound("chime2");
+      }
       const badge = document.createElement("span");
       badge.className = `score-delta ${diff > 0 ? "positive" : "negative"}`;
       badge.textContent = diff > 0 ? `+${diff}` : `${diff}`;
