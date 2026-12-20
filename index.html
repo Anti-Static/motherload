@@ -185,12 +185,14 @@
     });
 
     function showRegisteredUI(p) {
+      console.log("showRegisteredUI");
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "none";
       document.getElementById("lobby-list").style.display = "block";
     }
 
     function showRegistrationUI() {
+      console.log("showRegistrationUI");
       document.getElementById("interface").style.display = "none";
       document.getElementById("join-btn").style.display = "block";
       document.getElementById("lobby-list").style.display = "block";
@@ -279,6 +281,8 @@
       document.getElementById("interface").style.display = "block";
       document.getElementById("lobby-list").style.display = "none";
     }
+
+
     // Updated Register Function
     function registerPlayer() {
       const code = document.getElementById("room-code").value.trim();
