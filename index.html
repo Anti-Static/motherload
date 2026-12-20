@@ -75,22 +75,6 @@
             <img src="elements/Avatar2.svg" />
             <span class="playerName">Player 1</span>
           </li>
-          <li>
-            <img src="elements/Avatar2.svg" />
-            <span class="playerName">Player 2</span>
-          </li>
-          <li>
-            <img src="elements/Avatar2.svg" />
-            <span class="playerName">Player 3</span>
-          </li>
-          <li>
-            <img src="elements/Avatar2.svg" />
-            <span class="playerName">Player 4</span>
-          </li>
-          <li>
-            <img src="elements/Avatar2.svg" />
-            <span class="playerName">Player 5</span>
-          </li>
         </ul>
       </div>
 
@@ -143,50 +127,57 @@
 
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
     let numberOfPlayersExpected = 5; // Safe default until Firebase responds
+
+
     // check for sign in
     firebase.auth().onAuthStateChanged(async (user) => {
       try {
-        // 1. If not signed in yet, create the anonymous session (replaces your old 3 lines)
+        // 1. Reuse existing session or sign in anonymously once
         if (!user) {
           const cred = await firebase.auth().signInAnonymously();
           user = cred.user;
         }
 
-        // 2. Check if this UID already registered a username in Firebase
+        // 2. Fetch player profile and expected player count in parallel
         const token = await user.getIdToken();
         const dbUrl = firebase.app().options.databaseURL;
-        const response = await fetch(`${dbUrl}/hunt/players/${user.uid}.json?auth=${token}`);
-        const res = await fetch(`${dbUrl}/hunt/gameState/numberOfPlayers.json?auth=${token}`);
+
+        const [response, res] = await Promise.all([
+          fetch(`${dbUrl}/hunt/players/${user.uid}.json?auth=${token}`),
+          fetch(`${dbUrl}/hunt/gameState/numberOfPlayers.json?auth=${token}`)
+        ]);
+
         const playerData = await response.json();
         const count = await res.json();
+
         if (typeof count === "number" && count > 0) {
           numberOfPlayersExpected = count;
         }
 
-        for (let x = 0; x < numberOfPlayersExpected; x++) {
-
+        // Build the exact number of lobby slots
+        if (typeof renderLobbySlots === "function") {
+          renderLobbySlots(numberOfPlayersExpected);
         }
 
+        // 3. Show either Registered UI or Registration Form
         if (playerData && (playerData.username || playerData.name)) {
-          // Already registered -> show Lobby / Game UI
           showRegisteredUI(playerData);
         } else {
-          // Not registered yet -> show Registration Form
           showRegistrationUI();
         }
 
-        // 3. Start polling game status
+        // 4. Start the single 5-second status polling loop
         checkFirebaseStatus();
         clearInterval(statusInterval);
         statusInterval = setInterval(checkFirebaseStatus, 5000);
 
       } catch (error) {
-        // Keeps your exact error display if anything fails
         const errEl = document.getElementById("error-msg");
         if (errEl) errEl.innerText = "Auth failed: " + error.message;
         console.error("Auth/registration check failed:", error);
       }
     });
+
 
     function showRegisteredUI(p) {
       console.log("showRegisteredUI");
@@ -418,17 +409,6 @@
         console.error("Status check failed:", error);
       }
     }
-
-
-    // Sign in anonymously, run an immediate check, then poll every 5 seconds
-    firebase.auth().signInAnonymously()
-      .then(() => {
-        checkFirebaseStatus();
-        statusInterval = setInterval(checkFirebaseStatus, 5000);
-      })
-      .catch((error) => {
-        console.error("Player auth failed:", error);
-      });
 
 
     function updatePlayerHUD(allPlayers, currentUid) {
