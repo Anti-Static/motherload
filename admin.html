@@ -152,8 +152,6 @@
         document.getElementById("admin-login-overlay").style.display = "none";
         document.getElementById("error-msg").innerText = "Signed in as Admin";
 
-        // 1. Fetch numberOfPlayers once over Safari-safe REST (with 5 as a fallback)
-        let numberOfPlayersExpected = 5;
         try {
           const token = await user.getIdToken();
           const dbUrl = firebase.app().options.databaseURL;

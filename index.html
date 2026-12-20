@@ -69,7 +69,7 @@
       <div id="lobby-list">
         <button id="join-btn" class="orangeGlowButton" onclick="joinPlayer()">JOIN</button>
         <h3>Team Lobby</h3>
-        <h2>(<span id="player-count">0</span>/5 Ready)</h2>
+        <h2>(<span id="player-count">0</span>/<span id="total-player-count">5</span> Ready)</h2>
         <ul style="list-style:none; padding:0;">
           <li>
             <img src="elements/Avatar2.svg" />
@@ -142,7 +142,7 @@
 
 
     const SECRET_ROOM_CODE = "0510"; // Change to your desired 4-digit code
-
+    let numberOfPlayersExpected = 5; // Safe default until Firebase responds
     // check for sign in
     firebase.auth().onAuthStateChanged(async (user) => {
       try {
@@ -156,7 +156,12 @@
         const token = await user.getIdToken();
         const dbUrl = firebase.app().options.databaseURL;
         const response = await fetch(`${dbUrl}/hunt/players/${user.uid}.json?auth=${token}`);
+        const res = await fetch(`${dbUrl}/hunt/gameState/numberOfPlayers.json?auth=${token}`);
         const playerData = await response.json();
+        const count = await res.json();
+        if (typeof count === "number" && count > 0) {
+          numberOfPlayersExpected = count;
+        }
 
         if (playerData && (playerData.username || playerData.name)) {
           // Already registered -> show Lobby / Game UI
@@ -239,6 +244,7 @@
       const playerEntries = Object.values(players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
       document.getElementById("player-count").innerText = playerEntries.length;
+      document.getElementById("total-player-count").innerText = numberOfPlayersExpected;
 
       const lobbyList = document.getElementById("lobby-list");
       const listItems = [...lobbyList.querySelectorAll("li")];
